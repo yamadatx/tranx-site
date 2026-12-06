@@ -6,7 +6,7 @@
  *   GEMINI_API_KEY  (Secret)  chave criada no Google AI Studio
  *   GEMINI_MODEL    (Text)    opcional; padrão abaixo
  */
-const MODELO_PADRAO = "gemini-flash-latest";
+const MODELO_PADRAO = "gemini-flash-lite-latest"; // rápido; o "flash" comum demorava mais de 25 s
 const ORIGENS = ["https://tranx.com.br", "https://www.tranx.com.br"];
 const LIMITE_POR_MINUTO = 6; // por IP, por instância
 const acessos = new Map();
@@ -16,7 +16,7 @@ const PROMPTS = {
 Explique o resultado da calculadora abaixo em português simples, como se falasse com alguém sem conhecimento técnico.
 Regras: até 150 palavras; diga de onde vem cada valor principal; cite no máximo uma dica prática;
 não invente valores além dos informados; termine lembrando que é uma estimativa e que, em caso de dúvida,
-a pessoa deve confirmar com o RH, um contador ou o sindicato. Não use markdown, só texto corrido em parágrafos curtos.`
+a pessoa deve confirmar com o RH, um contador ou o sindicato. Escreva os valores em números, no formato R$ 1.234,56, nunca por extenso. Não use markdown, só texto corrido em parágrafos curtos.`
 };
 
 function cors(origin) {
@@ -55,9 +55,10 @@ export default {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: PROMPTS[tipo] }] },
         contents: [{ role: "user", parts: [{ text: texto }] }],
-        generationConfig: { maxOutputTokens: 600, temperature: 0.4 }
-      })
-    });
+        generationConfig: { maxOutputTokens: 1000, temperature: 0.4, thinkingConfig: { thinkingLevel: "LOW" } }
+      }),
+      signal: AbortSignal.timeout(25000)
+    }).catch(e => ({ ok: false, status: 504, text: async () => String(e) }));
     if (!r.ok) {
       console.log("Gemini", r.status, await r.text());
       return json({ erro: r.status === 429 ? "O assistente atingiu o limite gratuito por agora. Tente mais tarde." : "O assistente está indisponível no momento." }, 502, origin);

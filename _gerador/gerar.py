@@ -10,6 +10,7 @@ CALCS = [
   ("decimo-terceiro", "🎁", "13º salário", "Veja o valor da 1ª e da 2ª parcela do décimo terceiro."),
   ("clt-x-pj", "⚖️", "CLT x PJ", "Compare o que rende mais: carteira assinada ou contrato como PJ."),
   ("juros-compostos", "📈", "Juros compostos", "Simule seus investimentos com aportes mensais ao longo do tempo."),
+  ("doacao-imposto-de-renda", "🤝", "Doação do Imposto de Renda", "Veja quanto do seu IR você pode destinar a projetos sociais sem pagar nada a mais."),
 ]
 
 def head(title, desc, path, extra=""):
@@ -44,13 +45,15 @@ def head(title, desc, path, extra=""):
 <a href="/decimo-terceiro/">13º</a>
 <a href="/clt-x-pj/">CLT x PJ</a>
 <a href="/juros-compostos/">Juros</a>
+<a href="/doacao-imposto-de-renda/">Doar IR</a>
+<a href="/osc/">Para OSCs</a>
 </nav>
 </div></header>
 """
 
 FOOT = """<footer class="site"><div class="container">
 <div>© 2026 Tranx Calculadoras · Tabelas de INSS e IR atualizadas para 2026.</div>
-<div><a href="/sobre/">Sobre e contato</a><a href="/privacidade/">Privacidade</a></div>
+<div><a href="/osc/">Consultoria voluntária para OSCs</a><a href="/sobre/">Sobre e contato</a><a href="/privacidade/">Privacidade</a></div>
 </div></footer>
 <script src="/assets/calc.js"></script>
 </body>
@@ -281,6 +284,88 @@ calc_page("juros-compostos",
    ("Quanto rende R$ 1.000 por mês em 10 anos?", "Com taxa de 10% ao ano, aportes de R$ 1.000 por mês acumulam cerca de R$ 200 mil em 10 anos, sendo R$ 120 mil investidos e cerca de R$ 80 mil de juros. Use a calculadora para simular com a sua taxa."),
    ("A simulação desconta o Imposto de Renda?", "Não. O resultado é bruto. Para investimentos tributados, desconte o IR sobre o rendimento no resgate.")])
 
+# ---------------- Doação IR ----------------
+calc_page("doacao-imposto-de-renda",
+  "Calculadora de Doação do Imposto de Renda – Destine até 6% do seu IR",
+  "Calculadora de doação do Imposto de Renda",
+  "Descubra quanto do seu Imposto de Renda você pode destinar a fundos da criança, do idoso e projetos sociais, sem pagar nada a mais. Prazos e passo a passo.",
+  "Descubra quanto do seu Imposto de Renda você pode destinar a projetos sociais. O valor sai do imposto que você já pagaria, sem custo extra.",
+  f("imposto", "Imposto devido no ano (R$)", "Ex.: 8.000,00", "Na declaração do ano passado, é a linha Imposto devido no resumo. Não é o valor a pagar nem a restituição.") +
+  f("jadoado", "Doações incentivadas já feitas neste ano (R$)", "0,00", "Opcional."),
+  """<h2>Como funciona a doação do Imposto de Renda</h2>
+<p>Quem faz a declaração no modelo completo pode destinar parte do imposto devido a fundos e projetos sociais. O valor doado é abatido do imposto a pagar ou somado à restituição. Na prática, você escolhe para onde vai uma parte do imposto, sem gastar a mais.</p>
+<h3>Duas formas de doar</h3>
+<ul><li><b>Até 31 de dezembro</b>: doações aos Fundos dos Direitos da Criança e do Adolescente, aos Fundos da Pessoa Idosa e a projetos culturais aprovados (Lei Rouanet), somando até 6% do imposto devido. Guarde o recibo para informar na declaração do ano seguinte.</li>
+<li><b>Na própria declaração</b>: até 3% para Fundos da Criança e do Adolescente e até 3% para Fundos da Pessoa Idosa, pela ficha Doações Diretamente na Declaração. O DARF deve ser pago até o prazo final de entrega.</li></ul>
+<p>O limite de 6% vale para a soma das duas formas. Doar até 31 de dezembro tem uma vantagem: você escolhe a organização ou o fundo do seu município e pode doar os 6% para uma só causa.</p>
+<h3>Quem pode doar</h3>
+<p>Qualquer pessoa que faça a declaração no modelo completo. Quem usa o desconto simplificado não pode abater doações.</p>
+<h3>Como escolher uma causa</h3>
+<p>Os fundos municipais e estaduais são administrados pelos conselhos de direitos, que aprovam projetos de organizações da sociedade civil (OSCs) da sua cidade. Muitas OSCs têm projetos aprovados e aceitam doação direcionada: pergunte a uma organização que você conhece.</p>""",
+  [("Doar parte do IR custa alguma coisa?", "Não, se você respeitar o limite e fizer a declaração completa. O valor doado é abatido do imposto devido, então você paga menos imposto ou recebe uma restituição maior."),
+   ("Quem faz a declaração simplificada pode doar?", "Pode doar, mas não consegue abater o valor do imposto. O benefício vale só para o modelo completo."),
+   ("Qual o prazo para doar?", "Para doações aos fundos e à cultura, até 31 de dezembro do ano. Na própria declaração, até o fim do prazo de entrega, com até 3% para crianças e 3% para idosos."),
+   ("Posso doar para uma OSC específica?", "Pode, se ela tiver um projeto aprovado pelo conselho de direitos do fundo. Nesse caso, a doação é feita ao fundo, indicando o projeto.")])
+
+# ---------------- OSCs ----------------
+write("/osc/", head("Consultoria voluntária para OSCs – Tranx Social",
+  "Orientação gratuita para organizações da sociedade civil: gestão, captação de recursos, MROSC, parcerias com o poder público e prestação de contas.", "/osc/") +
+"""<main class="container">
+<section class="hero"><h1>Tranx Social: consultoria voluntária para OSCs</h1>
+<p>Apoio gratuito para associações, institutos e fundações que transformam suas comunidades. Fale com a gente e conte o que sua organização precisa.</p></section>
+<div class="grid">
+<div class="card"><div class="icon">📋</div><h3>Gestão e planejamento</h3><p>Organização interna, planejamento estratégico, estatuto e governança.</p></div>
+<div class="card"><div class="icon">💡</div><h3>Captação de recursos</h3><p>Editais, leis de incentivo, fundos da criança e do idoso, doações de pessoas e empresas.</p></div>
+<div class="card"><div class="icon">🏛️</div><h3>Parcerias com o poder público</h3><p>Termos de fomento e de colaboração conforme o MROSC (Lei 13.019/2014).</p></div>
+<div class="card"><div class="icon">🧾</div><h3>Prestação de contas</h3><p>Relatórios, controles financeiros e preparação para fiscalizações.</p></div>
+<div class="card"><div class="icon">🤖</div><h3>Ferramentas digitais e IA</h3><p>Como usar ferramentas gratuitas e inteligência artificial para ganhar tempo.</p></div>
+<div class="card"><div class="icon">🔗</div><h3>Rede de contatos</h3><p>Conexão com outras organizações, conselhos e parceiros.</p></div>
+</div>
+<div class="calc">
+<form class="panel" id="osc-form">
+<h2>Peça orientação</h2>
+<input type="hidden" name="access_key" value="a7aaf812-f14f-46cc-8686-889bc65b10d2">
+<input type="hidden" name="subject" value="Novo pedido de OSC pelo site Tranx">
+<input type="hidden" name="from_name" value="Tranx Social">
+<input type="checkbox" name="botcheck" style="display:none">
+<div class="field"><label for="nome">Seu nome</label><input id="nome" name="nome" required></div>
+<div class="field"><label for="organizacao">Organização</label><input id="organizacao" name="organizacao" required></div>
+<div class="row2"><div class="field"><label for="cidade">Cidade/UF</label><input id="cidade" name="cidade"></div>
+<div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" required></div></div>
+<div class="field"><label for="area">Em que podemos ajudar?</label><select id="area" name="area">
+<option>Gestão e planejamento</option><option>Captação de recursos</option><option>Parcerias com o poder público (MROSC)</option><option>Prestação de contas</option><option>Ferramentas digitais e IA</option><option>Outro</option></select></div>
+<div class="field"><label for="mensagem">Conte um pouco sobre a organização e a necessidade</label><textarea id="mensagem" name="mensagem" rows="5" style="width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;font:inherit"></textarea></div>
+<button class="primary" type="submit" id="osc-btn">Enviar pedido</button>
+<div id="osc-status" class="note" style="display:none"></div>
+</form>
+<article class="panel">
+<h2>Como funciona</h2>
+<ol style="padding-left:20px">
+<li style="margin-bottom:10px">Você conta o que sua organização precisa pelo formulário.</li>
+<li style="margin-bottom:10px">Respondemos por e-mail em até alguns dias para combinar uma conversa.</li>
+<li style="margin-bottom:10px">Fazemos um diagnóstico e indicamos os próximos passos, materiais ou contatos.</li></ol>
+<p style="color:var(--muted);font-size:14px">O atendimento é voluntário e sem custo, conforme a disponibilidade da agenda.</p>
+<h2 style="margin-top:20px">Para quem quer apoiar uma OSC</h2>
+<p>Você sabia que pode destinar até 6% do seu Imposto de Renda a projetos sociais sem pagar nada a mais? <a href="/doacao-imposto-de-renda/">Calcule quanto você pode doar</a>.</p>
+</article>
+</div>
+</main>
+<script>
+document.getElementById('osc-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('osc-btn'), st = document.getElementById('osc-status');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', {method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData(e.target)))});
+    const j = await r.json();
+    st.textContent = j.success ? 'Pedido enviado! Responderemos em breve por e-mail.' : 'Não foi possível enviar. Escreva para contato@tranx.com.br.';
+    if (j.success) e.target.reset();
+  } catch (err) { st.textContent = 'Não foi possível enviar. Escreva para contato@tranx.com.br.'; }
+  st.style.display = 'block'; btn.disabled = false; btn.textContent = 'Enviar pedido';
+});
+</script>
+""" + FOOT)
+
 # ---------------- Home ----------------
 cards = "".join(f'<a class="card" href="/{s}/"><div class="icon">{i}</div><h2>{n}</h2><p>{d}</p></a>' for s, i, n, d in CALCS)
 site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": "Tranx Calculadoras", "url": SITE + "/", "inLanguage": "pt-BR"}
@@ -290,6 +375,7 @@ f"""<main class="container">
 <section class="hero"><h1>Calculadoras trabalhistas e financeiras</h1>
 <p>Simule salário líquido, rescisão, férias, 13º e mais, grátis e já com as tabelas de 2026 e a nova isenção do Imposto de Renda para quem ganha até R$ 5 mil.</p></section>
 <div class="grid">{cards}</div>
+<a class="card" href="/osc/" style="margin-bottom:24px;border-color:var(--accent);background:var(--accent-soft)"><div class="icon">💚</div><h2>Tranx Social: consultoria voluntária para OSCs</h2><p>Sua organização da sociedade civil precisa de ajuda com gestão, captação de recursos, parcerias com o poder público ou prestação de contas? Oferecemos orientação gratuita.</p></a>
 <article class="content">
 <h2>Atualizadas com as regras de 2026</h2>
 <p>Todas as calculadoras usam a tabela do INSS de 2026 (teto de R$ 8.475,55), a tabela do Imposto de Renda e a redução criada pela Lei 15.270/2025, que zera o imposto de quem recebe até R$ 5.000 por mês.</p>
@@ -328,7 +414,7 @@ open(os.path.join(OUT, "404.html"), "w").write(head("Página não encontrada –
 f"""<main class="container"><section class="hero"><h1>Página não encontrada</h1><p>Escolha uma das nossas calculadoras:</p></section><div class="grid">{cards}</div></main>""" + FOOT)
 
 # sitemap / robots
-urls = ["/"] + [f"/{s}/" for s, *_ in CALCS] + ["/sobre/", "/privacidade/"]
+urls = ["/"] + [f"/{s}/" for s, *_ in CALCS] + ["/osc/", "/sobre/", "/privacidade/"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-06</lastmod></url>\n" for u in urls) + "</urlset>\n"
 open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)

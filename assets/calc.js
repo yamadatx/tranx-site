@@ -287,6 +287,23 @@ const CALC = {
     ], "No PJ não há férias remuneradas, 13º, FGTS nem seguro-desemprego. Guarde uma reserva. A alíquota padrão de 6% é a faixa inicial do Simples Nacional (Anexo III); confirme a sua com um contador.");
   },
 
+  "doacao-imposto-de-renda"() {
+    const imposto = num("imposto"), ja = num("jadoado");
+    if (imposto <= 0) return alert("Informe o imposto devido no ano.");
+    const limite = imposto * 0.06;
+    const disponivel = Math.max(0, limite - ja);
+    const naDeclaracao = Math.min(disponivel, imposto * 0.06);
+    render("resultado", ["Você ainda pode destinar", disponivel], [
+      ["Imposto devido no ano", imposto],
+      ["Limite total (6%)", limite],
+      ...(ja ? [["Doações já feitas", ja, "neg"]] : []),
+      ["Até 31/12: fundos da criança, do idoso e cultura", brl(disponivel)],
+      ["Na declaração: fundos da criança (até 3%)", brl(Math.min(imposto * 0.03, naDeclaracao))],
+      ["Na declaração: fundos da pessoa idosa (até 3%)", brl(Math.min(imposto * 0.03, Math.max(0, naDeclaracao - imposto * 0.03)))],
+      ["Custo extra para você", brl(0)]
+    ], "O benefício vale só para quem faz a declaração no modelo completo. O limite de 6% é a soma de todas as doações incentivadas do ano.");
+  },
+
   "juros-compostos"() {
     const inicial = num("inicial"), aporte = num("aporte"), taxa = num("taxa") / 100, periodo = num("periodo");
     const tipoTaxa = val("tipoTaxa"), tipoPeriodo = val("tipoPeriodo");

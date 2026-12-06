@@ -1,6 +1,12 @@
-# Tranx Calculadoras
+# Tranx
 
-Portal de calculadoras trabalhistas e financeiras em português, publicado em https://tranx.com.br pelo GitHub Pages.
+Site da Tranx (tecnologia, IA e impacto social), publicado em https://tranx.com.br pelo GitHub Pages.
+
+- `/` página inicial da Tranx
+- `/calculadoras/` portal de calculadoras trabalhistas e financeiras
+- `/osc/` Tranx Social, consultoria voluntária para OSCs
+
+Os endereços antigos das calculadoras (ex.: `/rescisao/`) redirecionam para `/calculadoras/...`.
 
 ## Estrutura
 

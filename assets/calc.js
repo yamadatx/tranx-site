@@ -23,6 +23,30 @@ const TAB = {
   reducao: { isencaoAte: 5000.00, reducaoMax: 312.89, faixaAte: 7350.00, a: 978.62, b: 0.133145 }
 };
 
+/* Endereço do assistente de IA (Cloudflare Worker). Vazio = assistente desligado. */
+const IA_URL = "";
+
+async function perguntarIA(tipo, texto) {
+  const r = await fetch(IA_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, texto }) });
+  const j = await r.json().catch(() => ({}));
+  return j.resposta || j.erro || "O assistente está indisponível no momento.";
+}
+
+function botaoIA(el) {
+  if (!IA_URL) return;
+  const nome = (document.querySelector("h1") || {}).textContent || "";
+  const box = document.createElement("div");
+  box.innerHTML = '<button type="button" class="ia-btn">🤖 Explique meu resultado</button><div class="ia-resposta" hidden></div>';
+  el.appendChild(box);
+  const btn = box.querySelector("button"), out = box.querySelector(".ia-resposta");
+  btn.addEventListener("click", async () => {
+    btn.disabled = true; btn.textContent = "Pensando...";
+    const texto = nome + "\n" + el.innerText.replace("🤖 Explique meu resultado", "").replace("Pensando...", "");
+    const resp = await perguntarIA("explicar", texto);
+    out.textContent = resp; out.hidden = false; btn.remove();
+  });
+}
+
 const brl = v => (v < 0 ? "-" : "") + "R$ " + Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const r2 = v => Math.round(v * 100) / 100;
 const num = id => {
@@ -76,6 +100,7 @@ function render(target, destaque, linhas, nota) {
   html += "</table>";
   if (nota) html += `<div class="note">${nota}</div>`;
   el.innerHTML = html;
+  botaoIA(el);
   if (window.innerWidth < 820) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 

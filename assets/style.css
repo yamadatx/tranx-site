@@ -70,3 +70,6 @@ footer.site a{color:var(--muted);margin-right:14px}
 .year-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
 .year-table th,.year-table td{padding:7px 4px;border-bottom:1px solid var(--border);text-align:right}
 .year-table th:first-child,.year-table td:first-child{text-align:left}
+.ia-btn{margin-top:16px;width:100%;background:#fff;color:var(--accent-dark);border:1px solid var(--accent);border-radius:8px;padding:11px;font-size:15px;font-weight:600;cursor:pointer}
+.ia-btn:hover{background:var(--accent-soft)}
+.ia-resposta{margin-top:16px;background:var(--bg);border-left:3px solid var(--accent);border-radius:6px;padding:14px;font-size:15px;white-space:pre-line}

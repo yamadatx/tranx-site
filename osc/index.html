@@ -59,6 +59,7 @@
 <div class="field"><label for="mensagem">Conte um pouco sobre a organização e a necessidade</label><textarea id="mensagem" name="mensagem" rows="5" style="width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;font:inherit"></textarea></div>
 <button class="primary" type="submit" id="osc-btn">Enviar pedido</button>
 <div id="osc-status" class="note" style="display:none"></div>
+<div id="osc-ia" class="ia-resposta" hidden></div>
 </form>
 <article class="panel">
 <h2>Como funciona</h2>
@@ -73,7 +74,7 @@
 </div>
 </main>
 <script>
-document.getElementById('osc-form').addEventListener('submit', async e => {
+window.addEventListener('DOMContentLoaded', () => document.getElementById('osc-form').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = document.getElementById('osc-btn'), st = document.getElementById('osc-status');
   btn.disabled = true; btn.textContent = 'Enviando...';
@@ -81,10 +82,18 @@ document.getElementById('osc-form').addEventListener('submit', async e => {
     const r = await fetch('https://api.web3forms.com/submit', {method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData(e.target)))});
     const j = await r.json();
     st.textContent = j.success ? 'Pedido enviado! Responderemos em breve por e-mail.' : 'Não foi possível enviar. Escreva para contato@tranx.com.br.';
+    if (j.success && IA_URL) {
+      const d = Object.fromEntries(new FormData(e.target));
+      const box = document.getElementById('osc-ia');
+      box.hidden = false; box.textContent = 'Preparando uma primeira orientação...';
+      box.textContent = await perguntarIA('osc', `Organização: ${d.organizacao} (${d.cidade})
+Área: ${d.area}
+Necessidade: ${d.mensagem}`);
+    }
     if (j.success) e.target.reset();
   } catch (err) { st.textContent = 'Não foi possível enviar. Escreva para contato@tranx.com.br.'; }
   st.style.display = 'block'; btn.disabled = false; btn.textContent = 'Enviar pedido';
-});
+}));
 </script>
 <footer class="site"><div class="container">
 <div>© 2026 Tranx Calculadoras · Tabelas de INSS e IR atualizadas para 2026.</div>

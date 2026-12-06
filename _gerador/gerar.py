@@ -37,23 +37,21 @@ def head(title, desc, path, extra=""):
 </head>
 <body>
 <header class="site"><div class="container">
-<a class="brand" href="/">{BRAND} <small style="font-weight:500;color:var(--muted);font-size:13px">Calculadoras</small></a>
+<a class="brand" href="/">{BRAND}</a>
 <nav class="main">
-<a href="/salario-liquido/">Salário líquido</a>
-<a href="/rescisao/">Rescisão</a>
-<a href="/ferias/">Férias</a>
-<a href="/decimo-terceiro/">13º</a>
-<a href="/clt-x-pj/">CLT x PJ</a>
-<a href="/juros-compostos/">Juros</a>
-<a href="/doacao-imposto-de-renda/">Doar IR</a>
-<a href="/osc/">Para OSCs</a>
+<a href="/calculadoras/">Calculadoras</a>
+<a href="/calculadoras/salario-liquido/">Salário líquido</a>
+<a href="/calculadoras/rescisao/">Rescisão</a>
+<a href="/calculadoras/clt-x-pj/">CLT x PJ</a>
+<a href="/osc/">Tranx Social</a>
+<a href="/sobre/">Contato</a>
 </nav>
 </div></header>
 """
 
 FOOT = """<footer class="site"><div class="container">
-<div>© 2026 Tranx Calculadoras · Tabelas de INSS e IR atualizadas para 2026.</div>
-<div><a href="/osc/">Consultoria voluntária para OSCs</a><a href="/sobre/">Sobre e contato</a><a href="/privacidade/">Privacidade</a></div>
+<div>© 2026 Tranx · Tecnologia, IA e impacto social.</div>
+<div><a href="/calculadoras/">Calculadoras</a><a href="/osc/">Tranx Social</a><a href="/sobre/">Sobre e contato</a><a href="/privacidade/">Privacidade</a></div>
 </div></footer>
 <script src="/assets/calc.js"></script>
 </body>
@@ -69,22 +67,23 @@ def write(path, content):
     open(full, "w").write(content)
 
 def related(slug):
-    cards = "".join(f'<a class="card" href="/{s}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s, i, n, d in CALCS if s != slug)
+    cards = "".join(f'<a class="card" href="/calculadoras/{s}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s, i, n, d in CALCS if s != slug)
     return f'<section class="related"><h2>Outras calculadoras</h2><div class="grid" style="padding:0">{cards}</div></section>'
 
 def calc_page(slug, title, h1, desc, intro, form, article, faq):
-    path = f"/{slug}/"
+    path = f"/calculadoras/{slug}/"
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
     app_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": h1, "url": SITE + path,
               "applicationCategory": "FinanceApplication", "operatingSystem": "Todos", "inLanguage": "pt-BR",
               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Calculadoras", "item": SITE + "/"},
-        {"@type": "ListItem", "position": 2, "name": h1, "item": SITE + path}]}
+        {"@type": "ListItem", "position": 1, "name": "Tranx", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Calculadoras", "item": SITE + "/calculadoras/"},
+        {"@type": "ListItem", "position": 3, "name": h1, "item": SITE + path}]}
     faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faq)
     body = f"""<main class="container">
-<div class="breadcrumb"><a href="/">Calculadoras</a> › {h1}</div>
+<div class="breadcrumb"><a href="/">Tranx</a> › <a href="/calculadoras/">Calculadoras</a> › {h1}</div>
 <section class="hero" style="padding-top:20px"><h1>{h1}</h1><p>{intro}</p></section>
 <div class="calc">
 <form class="panel" data-calc="{slug if slug != 'clt-x-pj' else 'clt-pj'}">
@@ -347,7 +346,7 @@ write("/osc/", head("Consultoria voluntária para OSCs – Tranx Social",
 <li style="margin-bottom:10px">Fazemos um diagnóstico e indicamos os próximos passos, materiais ou contatos.</li></ol>
 <p style="color:var(--muted);font-size:14px">O atendimento é voluntário e sem custo, conforme a disponibilidade da agenda.</p>
 <h2 style="margin-top:20px">Para quem quer apoiar uma OSC</h2>
-<p>Você sabia que pode destinar até 6% do seu Imposto de Renda a projetos sociais sem pagar nada a mais? <a href="/doacao-imposto-de-renda/">Calcule quanto você pode doar</a>.</p>
+<p>Você sabia que pode destinar até 6% do seu Imposto de Renda a projetos sociais sem pagar nada a mais? <a href="/calculadoras/doacao-imposto-de-renda/">Calcule quanto você pode doar</a>.</p>
 </article>
 </div>
 </main>
@@ -374,12 +373,13 @@ window.addEventListener('DOMContentLoaded', () => document.getElementById('osc-f
 """ + FOOT)
 
 # ---------------- Home ----------------
-cards = "".join(f'<a class="card" href="/{s}/"><div class="icon">{i}</div><h2>{n}</h2><p>{d}</p></a>' for s, i, n, d in CALCS)
-site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": "Tranx Calculadoras", "url": SITE + "/", "inLanguage": "pt-BR"}
-write("/", head("Calculadoras Trabalhistas e Financeiras 2026 – Tranx",
-  "Calculadoras grátis e atualizadas para 2026: salário líquido, rescisão, férias, 13º salário, CLT x PJ e juros compostos. Com a nova isenção do IR.", "/", ld(site_ld)) +
+cards = "".join(f'<a class="card" href="/calculadoras/{s}/"><div class="icon">{i}</div><h2>{n}</h2><p>{d}</p></a>' for s, i, n, d in CALCS)
+site_ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Tranx Calculadoras", "url": SITE + "/calculadoras/", "inLanguage": "pt-BR"}
+write("/calculadoras/", head("Calculadoras Trabalhistas e Financeiras 2026 – Tranx",
+  "Calculadoras grátis e atualizadas para 2026: salário líquido, rescisão, férias, 13º salário, CLT x PJ e juros compostos. Com a nova isenção do IR.", "/calculadoras/", ld(site_ld)) +
 f"""<main class="container">
-<section class="hero"><h1>Calculadoras trabalhistas e financeiras</h1>
+<div class="breadcrumb"><a href="/">Tranx</a> › Calculadoras</div>
+<section class="hero" style="padding-top:20px"><h1>Calculadoras trabalhistas e financeiras</h1>
 <p>Simule salário líquido, rescisão, férias, 13º e mais, grátis e já com as tabelas de 2026 e a nova isenção do Imposto de Renda para quem ganha até R$ 5 mil.</p></section>
 <div class="grid">{cards}</div>
 <a class="card" href="/osc/" style="margin-bottom:24px;border-color:var(--accent);background:var(--accent-soft)"><div class="icon">💚</div><h2>Tranx Social: consultoria voluntária para OSCs</h2><p>Sua organização da sociedade civil precisa de ajuda com gestão, captação de recursos, parcerias com o poder público ou prestação de contas? Oferecemos orientação gratuita.</p></a>
@@ -391,18 +391,57 @@ f"""<main class="container">
 </main>
 """ + FOOT)
 
-# ---------------- Sobre / Privacidade / 404 ----------------
-write("/sobre/", head("Sobre e contato – Tranx Calculadoras", "Conheça a Tranx Calculadoras e fale conosco.", "/sobre/") +
-"""<main class="container"><section class="hero"><h1>Sobre a Tranx Calculadoras</h1></section>
+
+# ---------------- Home Tranx (tecnologia) ----------------
+org_ld = {"@context": "https://schema.org", "@type": "Organization", "name": "Tranx", "url": SITE + "/", "email": "contato@tranx.com.br"}
+write("/", head("Tranx – Tecnologia, IA e impacto social",
+  "A Tranx cria ferramentas digitais gratuitas, oferece consultoria em inteligência artificial e processos e apoia organizações da sociedade civil.", "/", ld(org_ld)) +
+"""<main class="container">
+<section class="hero" style="padding:64px 0 32px">
+<p style="color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;margin-bottom:10px">Tecnologia · IA · Impacto social</p>
+<h1>Tecnologia que simplifica a vida de pessoas e organizações</h1>
+<p>Criamos ferramentas digitais gratuitas, aplicamos inteligência artificial a processos reais e colocamos esse conhecimento a serviço de quem transforma comunidades.</p>
+</section>
+<div class="grid">
+<a class="card" href="/calculadoras/"><div class="icon">🧮</div><h2>Tranx Calculadoras</h2><p>Salário líquido, rescisão, férias, 13º, CLT x PJ e mais. Grátis e atualizadas com as tabelas de 2026.</p></a>
+<a class="card" href="/osc/"><div class="icon">💚</div><h2>Tranx Social</h2><p>Consultoria voluntária para OSCs: gestão, captação de recursos, MROSC e prestação de contas.</p></a>
+<a class="card" href="/sobre/"><div class="icon">🤖</div><h2>IA e processos</h2><p>Diagnóstico de automação com inteligência artificial, mapeamento de processos e governança de IA para empresas.</p></a>
+</div>
 <article class="content">
-<p>A Tranx Calculadoras oferece ferramentas gratuitas para ajudar trabalhadores e profissionais autônomos a entender seus direitos e planejar suas finanças. As calculadoras seguem a legislação trabalhista e tributária brasileira e são revisadas sempre que as tabelas oficiais mudam.</p>
+<h2>Calculadoras mais usadas</h2>
+<ul>
+<li><a href="/calculadoras/salario-liquido/">Calculadora de salário líquido 2026</a>, já com a isenção do IR até R$ 5 mil</li>
+<li><a href="/calculadoras/rescisao/">Calculadora de rescisão trabalhista</a></li>
+<li><a href="/calculadoras/clt-x-pj/">CLT x PJ: qual vale mais a pena?</a></li>
+<li><a href="/calculadoras/doacao-imposto-de-renda/">Quanto do seu IR você pode doar a projetos sociais</a></li>
+</ul>
+</article>
+</main>
+""" + FOOT)
+
+# Redirecionamentos dos endereços antigos (antes de /calculadoras/)
+for s_, *_ in CALCS:
+    novo = f"/calculadoras/{s_}/"
+    d = os.path.join(OUT, s_)
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w").write(f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Página movida</title>
+<link rel="canonical" href="{SITE}{novo}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={novo}">
+<script>location.replace("{novo}")</script></head><body><p>Esta página mudou para <a href="{novo}">{SITE}{novo}</a>.</p></body></html>""")
+
+# ---------------- Sobre / Privacidade / 404 ----------------
+write("/sobre/", head("Sobre e contato – Tranx", "Conheça a Tranx e fale conosco.", "/sobre/") +
+"""<main class="container"><section class="hero"><h1>Sobre a Tranx</h1></section>
+<article class="content">
+<p>A Tranx une tecnologia, inteligência artificial e impacto social. Nas Tranx Calculadoras, oferecemos ferramentas gratuitas para ajudar trabalhadores e profissionais autônomos a entender seus direitos e planejar suas finanças. As calculadoras seguem a legislação trabalhista e tributária brasileira e são revisadas sempre que as tabelas oficiais mudam.</p>
 <p>Os resultados são estimativas e não substituem a orientação de um contador ou advogado.</p>
+<h2>Consultoria em IA e processos</h2>
+<p>Para empresas, a Tranx oferece diagnóstico de oportunidades de automação com inteligência artificial, mapeamento e redesenho de processos e orientação em governança de IA e segurança da informação (ISO 42001 e ISO 27001). Escreva para o e-mail abaixo e conte o seu desafio.</p>
 <h2>Contato</h2>
 <p>Encontrou um erro ou tem uma sugestão de calculadora? Escreva para <a href="mailto:contato@tranx.com.br">contato@tranx.com.br</a>.</p>
 </article></main>
 """ + FOOT)
 
-write("/privacidade/", head("Política de privacidade – Tranx Calculadoras", "Política de privacidade e de cookies da Tranx Calculadoras.", "/privacidade/") +
+write("/privacidade/", head("Política de privacidade – Tranx", "Política de privacidade e de cookies da Tranx Calculadoras.", "/privacidade/") +
 """<main class="container"><section class="hero"><h1>Política de privacidade</h1><p>Última atualização: dezembro de 2026.</p></section>
 <article class="content">
 <h2>Dados que você digita</h2>
@@ -417,11 +456,11 @@ write("/privacidade/", head("Política de privacidade – Tranx Calculadoras", "
 </article></main>
 """ + FOOT)
 
-open(os.path.join(OUT, "404.html"), "w").write(head("Página não encontrada – Tranx Calculadoras", "Página não encontrada.", "/404.html") +
+open(os.path.join(OUT, "404.html"), "w").write(head("Página não encontrada – Tranx", "Página não encontrada.", "/404.html") +
 f"""<main class="container"><section class="hero"><h1>Página não encontrada</h1><p>Escolha uma das nossas calculadoras:</p></section><div class="grid">{cards}</div></main>""" + FOOT)
 
 # sitemap / robots
-urls = ["/"] + [f"/{s}/" for s, *_ in CALCS] + ["/osc/", "/sobre/", "/privacidade/"]
+urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/", "/sobre/", "/privacidade/"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-06</lastmod></url>\n" for u in urls) + "</urlset>\n"
 open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)

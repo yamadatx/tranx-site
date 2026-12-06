@@ -312,20 +312,227 @@ calc_page("doacao-imposto-de-renda",
    ("Qual o prazo para doar?", "Para doações aos fundos e à cultura, até 31 de dezembro do ano. Na própria declaração, até o fim do prazo de entrega, com até 3% para crianças e 3% para idosos."),
    ("Posso doar para uma OSC específica?", "Pode, se ela tiver um projeto aprovado pelo conselho de direitos do fundo. Nesse caso, a doação é feita ao fundo, indicando o projeto.")])
 
+# ---------------- Guias Tranx Social ----------------
+GUIAS = [
+  ("regularizacao", "🗂️", "Regularização da OSC", "Documentos, certidões e cadastros que toda organização precisa manter em dia."),
+  ("mrosc", "🏛️", "Parcerias com o poder público (MROSC)", "Como funcionam os termos de fomento, de colaboração e o chamamento público."),
+  ("captacao-de-recursos", "💡", "Captação de recursos", "Onde buscar dinheiro: editais, fundos, leis de incentivo, empresas e doadores."),
+  ("prestacao-de-contas", "🧾", "Prestação de contas e transparência", "Como organizar documentos, conta bancária e relatórios sem sustos."),
+  ("gestao-e-governanca", "📋", "Gestão e governança", "Planejamento, atas, conselho fiscal, voluntariado e LGPD na prática."),
+  ("ferramentas-gratuitas", "🤖", "Ferramentas digitais gratuitas", "Programas para ONGs que dão Google Workspace, anúncios e design de graça."),
+]
+
+def guia_page(slug, title, desc, intro, body, faq):
+    path = f"/osc/guias/{slug}/"
+    nome = next(n for s, i, n, d in GUIAS if s == slug)
+    art = {"@context": "https://schema.org", "@type": "Article", "headline": nome, "inLanguage": "pt-BR",
+           "author": {"@type": "Organization", "name": "Tranx Social"}, "url": SITE + path}
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+    faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faq)
+    outros = "".join(f'<a class="card" href="/osc/guias/{s}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s, i, n, d in GUIAS if s != slug)
+    write(path, head(title, desc, path, ld(art) + "\n" + ld(faq_ld)) + f"""<main class="container">
+<div class="breadcrumb"><a href="/">Tranx</a> › <a href="/osc/">Tranx Social</a> › {nome}</div>
+<section class="hero" style="padding-top:20px"><h1>{nome}</h1><p>{intro}</p></section>
+<article class="content">
+{body}
+<h2>Perguntas frequentes</h2>
+{faq_html}
+<div class="note">Este guia traz orientações gerais e não substitui a análise de um contador ou advogado. A legislação muda: confira sempre a norma atual e as regras do seu município ou estado.</div>
+</article>
+<div class="panel" style="margin-bottom:32px;text-align:center"><h2>Precisa de ajuda com isso?</h2><p style="color:var(--muted);margin-bottom:14px">A Tranx Social orienta OSCs de forma voluntária e gratuita.</p><a class="primary" href="/osc/#pedir-apoio" style="display:inline-block;background:var(--accent);color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700">Pedir orientação</a></div>
+<section class="related"><h2>Outros guias</h2><div class="grid" style="padding:0">{outros}</div></section>
+</main>
+""" + FOOT)
+
+guia_page("regularizacao",
+  "Como regularizar uma OSC: documentos, certidões e cadastros – Tranx Social",
+  "Checklist de regularização para associações e ONGs: estatuto, atas, CNPJ, certidões negativas, inscrição em conselhos e títulos como OSCIP e CEBAS.",
+  "Organização em dia é o primeiro passo para acessar editais, parcerias e doações. Use este checklist para conferir a situação da sua OSC.",
+  """<h2>Documentos básicos</h2>
+<ul>
+<li><b>Estatuto social</b> registrado em cartório de registro civil de pessoas jurídicas, com todas as alterações averbadas.</li>
+<li><b>Ata de fundação</b> e <b>ata de eleição da diretoria atual</b>, também registradas. Mandato vencido é um dos problemas mais comuns e impede assinar convênios.</li>
+<li><b>CNPJ</b> ativo, com endereço e atividade (CNAE) atualizados na Receita Federal.</li>
+<li><b>Inscrição municipal</b> e, se houver venda de produtos, inscrição estadual.</li>
+<li>Documentos pessoais (RG, CPF, comprovante de endereço) do presidente e do tesoureiro.</li>
+</ul>
+<h2>Certidões que os financiadores pedem</h2>
+<table><tr><th>Certidão</th><th>Onde emitir</th></tr>
+<tr><td>Certidão de débitos federais e dívida ativa da União</td><td>Site da Receita Federal</td></tr>
+<tr><td>Certificado de Regularidade do FGTS (CRF)</td><td>Site da Caixa</td></tr>
+<tr><td>Certidão Negativa de Débitos Trabalhistas (CNDT)</td><td>Site do TST</td></tr>
+<tr><td>Certidões estadual e municipal</td><td>Secretarias da Fazenda do estado e do município</td></tr></table>
+<p>Dica: crie uma pasta (física e digital) com todas as certidões e anote a data de validade de cada uma. Muitas valem só 30 a 180 dias.</p>
+<h2>Cadastros e títulos que abrem portas</h2>
+<ul>
+<li><b>Conselhos municipais</b>: o registro no Conselho dos Direitos da Criança e do Adolescente (CMDCA) ou no Conselho de Assistência Social (CMAS) é exigido para muitos editais e para receber recursos dos fundos.</li>
+<li><b>Mapa das OSCs</b> (Ipea): cadastro público e gratuito que dá visibilidade à organização.</li>
+<li><b>OSCIP</b> (Lei 9.790/1999): qualificação concedida pelo Ministério da Justiça que permite firmar termos de parceria.</li>
+<li><b>CEBAS</b>: certificação para entidades de assistência social, saúde ou educação, que permite a isenção de contribuições previdenciárias.</li>
+<li><b>Utilidade pública</b> municipal ou estadual, conforme a lei local. O título federal foi extinto em 2015.</li>
+</ul>""",
+  [("Minha associação está com a diretoria vencida. O que fazer?", "Convoque uma assembleia conforme o estatuto, eleja a nova diretoria e registre a ata em cartório. Até isso ser feito, a OSC pode ter dificuldade para abrir conta, assinar convênios e receber recursos."),
+   ("Quanto tempo de existência preciso para firmar parceria com a prefeitura?", "Pelo MROSC, a OSC precisa ter pelo menos 1 ano de CNPJ para parcerias com municípios, 2 anos com estados e 3 anos com a União. O edital pode reduzir esse prazo se nenhuma organização cumprir o requisito."),
+   ("Preciso ser OSCIP para receber recursos públicos?", "Não. Desde o MROSC, qualquer OSC que cumpra os requisitos do edital pode firmar termos de fomento ou de colaboração. A qualificação de OSCIP é necessária apenas para os termos de parceria da Lei 9.790/1999.")])
+
+guia_page("mrosc",
+  "MROSC: guia simples sobre parcerias entre OSCs e o poder público – Tranx Social",
+  "Entenda o Marco Regulatório das Organizações da Sociedade Civil (Lei 13.019/2014): termo de fomento, termo de colaboração, acordo de cooperação, chamamento público e prestação de contas.",
+  "O Marco Regulatório das Organizações da Sociedade Civil (Lei 13.019/2014) define as regras para OSCs firmarem parcerias com prefeituras, estados e a União.",
+  """<h2>Os três tipos de parceria</h2>
+<table><tr><th>Instrumento</th><th>Quem propõe</th><th>Tem repasse de recursos?</th></tr>
+<tr><td>Termo de colaboração</td><td>A administração pública</td><td>Sim</td></tr>
+<tr><td>Termo de fomento</td><td>A OSC</td><td>Sim</td></tr>
+<tr><td>Acordo de cooperação</td><td>Qualquer um dos dois</td><td>Não (pode haver cessão de bens ou espaço)</td></tr></table>
+<h2>Chamamento público</h2>
+<p>Em regra, a escolha da OSC é feita por chamamento público, um edital com critérios objetivos. Há exceções previstas na lei, como emendas parlamentares e situações de urgência, que dispensam o chamamento.</p>
+<p>Fique atento aos sites da prefeitura e do governo do estado, ao Transferegov (plataforma federal) e aos diários oficiais.</p>
+<h2>Requisitos mais comuns</h2>
+<ul>
+<li>Tempo mínimo de CNPJ: 1 ano (municípios), 2 anos (estados) ou 3 anos (União).</li>
+<li>Experiência prévia na atividade proposta, comprovada por relatórios, fotos, declarações de parceiros e notícias.</li>
+<li>Capacidade técnica e operacional para executar o projeto.</li>
+<li>Estatuto com objetivos de relevância pública e social e previsão de destinação do patrimônio em caso de extinção.</li>
+<li>Certidões de regularidade e diretoria com mandato válido.</li>
+</ul>
+<h2>O plano de trabalho</h2>
+<p>É o coração da parceria. Ele deve trazer o diagnóstico da realidade, as metas, as atividades, os indicadores para medir resultados, o cronograma e o orçamento detalhado. Metas claras facilitam muito a prestação de contas.</p>
+<h2>Procedimento de Manifestação de Interesse Social (PMIS)</h2>
+<p>A OSC pode sugerir ao poder público a abertura de um chamamento sobre um tema que ela conhece. É uma forma de pautar a política pública da sua região.</p>""",
+  [("Qual a diferença entre termo de fomento e de colaboração?", "No termo de colaboração, a ideia do projeto vem da administração pública. No termo de fomento, a proposta vem da própria OSC. As regras de execução e prestação de contas são parecidas."),
+   ("A OSC pode pagar a equipe com recursos da parceria?", "Sim. O MROSC permite pagar a equipe de trabalho, inclusive encargos, desde que os custos estejam previstos no plano de trabalho e sejam compatíveis com os valores de mercado."),
+   ("Emenda parlamentar precisa de chamamento público?", "Não. Parcerias com recursos de emendas parlamentares dispensam o chamamento, mas a OSC continua tendo que cumprir os demais requisitos e prestar contas.")])
+
+guia_page("captacao-de-recursos",
+  "Captação de recursos para ONGs: onde buscar dinheiro – Tranx Social",
+  "Guia prático de captação de recursos para OSCs: editais públicos e privados, fundos da criança e do idoso, leis de incentivo, empresas, doações recorrentes e eventos.",
+  "Depender de uma única fonte de recursos é o maior risco de uma OSC. Veja as principais fontes e como se preparar para cada uma.",
+  """<h2>Principais fontes</h2>
+<table><tr><th>Fonte</th><th>Como funciona</th></tr>
+<tr><td>Editais públicos</td><td>Prefeituras, estados e União abrem chamamentos pelo MROSC. Veja o <a href="/osc/guias/mrosc/">guia do MROSC</a>.</td></tr>
+<tr><td>Fundos da criança e do idoso</td><td>Conselhos municipais e estaduais aprovam projetos e captam doações de pessoas e empresas, que deduzem do Imposto de Renda.</td></tr>
+<tr><td>Leis de incentivo</td><td>Cultura (Lei Rouanet), esporte, saúde (Pronon e Pronas/PCD): o projeto é aprovado no ministério e depois capta com empresas e pessoas.</td></tr>
+<tr><td>Editais privados</td><td>Institutos e fundações empresariais publicam editais anuais. Acompanhe os sites e as redes dessas organizações.</td></tr>
+<tr><td>Emendas parlamentares</td><td>Vereadores, deputados e senadores podem indicar recursos para OSCs. Relacionamento e projeto pronto fazem diferença.</td></tr>
+<tr><td>Doações de pessoas</td><td>Doação recorrente mensal (Pix ou cartão) dá previsibilidade. Campanhas de fim de ano costumam render mais.</td></tr>
+<tr><td>Geração de renda própria</td><td>Bazar, eventos, venda de produtos e serviços, desde que previstos no estatuto.</td></tr></table>
+<h2>Como se preparar</h2>
+<ol>
+<li><b>Tenha um banco de projetos</b> com 2 ou 3 propostas prontas: problema, público, metas, orçamento e cronograma. Assim você responde rápido quando um edital abre.</li>
+<li><b>Monte um calendário</b> dos editais que costumam abrir todo ano.</li>
+<li><b>Publique um relatório anual</b> simples, com números, fotos e depoimentos. É o que os financiadores procuram.</li>
+<li><b>Mantenha a regularização em dia</b> (veja o <a href="/osc/guias/regularizacao/">checklist</a>), porque certidão vencida elimina a OSC na primeira fase.</li>
+<li><b>Divulgue a doação do IR</b>: pessoas físicas podem destinar até 6% do imposto aos fundos. Use a nossa <a href="/calculadoras/doacao-imposto-de-renda/">calculadora</a> nas suas campanhas.</li>
+</ol>""",
+  [("Por onde começar a captar recursos?", "Comece pelas fontes mais próximas: editais da prefeitura, o fundo municipal da criança (se a OSC for registrada no CMDCA) e doadores da própria comunidade. Com histórico e relatórios, fica mais fácil acessar editais maiores."),
+   ("Uma OSC pode cobrar pelos serviços?", "Pode, se o estatuto permitir e se o resultado for reinvestido nas finalidades da organização. O que a OSC não pode é distribuir lucro entre diretores ou associados."),
+   ("Como empresas podem apoiar uma OSC?", "Com patrocínio direto, doações, voluntariado dos funcionários ou por meio das leis de incentivo e dos fundos da criança e do idoso, quando a empresa é tributada pelo lucro real.")])
+
+guia_page("prestacao-de-contas",
+  "Prestação de contas de OSC: guia prático – Tranx Social",
+  "Como organizar a prestação de contas de uma OSC: conta bancária específica, notas fiscais, relatórios de execução, contabilidade e transparência.",
+  "Uma boa prestação de contas protege a diretoria e abre portas para novos financiamentos. O segredo é organizar desde o primeiro dia do projeto.",
+  """<h2>Durante o projeto</h2>
+<ul>
+<li><b>Conta bancária específica</b> para cada parceria com recursos públicos. Pelo MROSC, ela deve ser aberta em banco público e ser isenta de tarifa.</li>
+<li><b>Pague tudo por transferência</b> identificada, nunca em dinheiro vivo, salvo exceções previstas.</li>
+<li><b>Notas fiscais em nome da OSC</b>, com o CNPJ, descrição clara e, de preferência, o nome do projeto.</li>
+<li><b>Registre as atividades</b>: listas de presença, fotos com data, relatórios mensais e depoimentos.</li>
+<li><b>Compare preços</b> antes de compras relevantes e guarde os orçamentos.</li>
+</ul>
+<h2>No fim do projeto</h2>
+<p>Pelo MROSC, a prestação de contas tem foco nos resultados. Em geral, ela é feita em duas partes:</p>
+<ol>
+<li><b>Relatório de execução do objeto</b>: o que foi feito, as metas alcançadas e as provas (fotos, listas, materiais).</li>
+<li><b>Relatório de execução financeira</b>: exigido principalmente quando as metas não são cumpridas, com extratos, notas e a relação de pagamentos.</li>
+</ol>
+<p>Guarde todos os documentos originais por, no mínimo, 10 anos após a prestação de contas.</p>
+<h2>Contabilidade e transparência</h2>
+<ul>
+<li>A contabilidade deve seguir a norma específica para entidades sem fins lucrativos (ITG 2002). Um contador com experiência no terceiro setor faz diferença.</li>
+<li>Divulgue no site e na sede as parcerias com o poder público: objeto, valor e situação da prestação de contas.</li>
+<li>Publique o balanço anual. Transparência atrai doadores.</li>
+</ul>""",
+  [("Posso usar a conta da OSC para os recursos da parceria?", "Não. Recursos de parcerias com o poder público devem ficar em uma conta específica para aquela parceria, para que os gastos possam ser rastreados."),
+   ("O que acontece se uma meta não for cumprida?", "A OSC precisa justificar e apresentar o relatório financeiro detalhado. Se houver dano ao erário, pode ser cobrada a devolução dos recursos. Por isso, comunique problemas ao gestor da parceria o quanto antes."),
+   ("Por quanto tempo guardar os documentos?", "Pelo MROSC, por 10 anos contados da apresentação da prestação de contas.")])
+
+guia_page("gestao-e-governanca",
+  "Gestão e governança para OSCs – Tranx Social",
+  "Boas práticas de gestão para associações e ONGs: planejamento, assembleias e atas, conselho fiscal, voluntariado (Lei 9.608/1998) e LGPD.",
+  "Boa governança dá segurança à diretoria e confiança a quem apoia a organização. Veja as práticas mais importantes, sem burocracia desnecessária.",
+  """<h2>Planejamento simples</h2>
+<p>Uma vez por ano, reúna a diretoria e responda: qual problema a OSC resolve, para quem, quais resultados queremos neste ano e de quanto dinheiro precisamos. Uma página bem feita vale mais que um plano longo que ninguém lê.</p>
+<h2>Assembleias e atas</h2>
+<ul>
+<li>Siga os prazos e a forma de convocação previstos no estatuto.</li>
+<li>Registre em ata as decisões importantes: eleição, aprovação de contas, mudanças no estatuto.</li>
+<li>Leve ao cartório as atas que alteram o estatuto ou a diretoria.</li>
+</ul>
+<h2>Conselho fiscal</h2>
+<p>Se o estatuto prevê um conselho fiscal, ele deve analisar as contas e emitir parecer antes da assembleia. É uma proteção para a diretoria.</p>
+<h2>Voluntariado</h2>
+<p>A Lei 9.608/1998 exige um <b>termo de adesão</b> assinado por cada voluntário, descrevendo a atividade. Isso evita que o trabalho voluntário seja confundido com vínculo de emprego. Despesas do voluntário podem ser reembolsadas, desde que comprovadas.</p>
+<h2>Proteção de dados (LGPD)</h2>
+<ul>
+<li>Colete só os dados necessários dos beneficiários e doadores.</li>
+<li>Guarde fichas em local seguro e limite quem tem acesso.</li>
+<li>Peça autorização por escrito para uso de imagem, principalmente de crianças e adolescentes, com a assinatura do responsável.</li>
+</ul>""",
+  [("Diretor de OSC pode receber salário?", "Pode, desde que o estatuto permita e a remuneração seja compatível com o mercado. Algumas certificações e qualificações têm regras próprias sobre isso, então confira antes."),
+   ("Voluntário precisa assinar algum documento?", "Sim, o termo de adesão previsto na Lei 9.608/1998, com a descrição da atividade e a declaração de que não há vínculo empregatício."),
+   ("Com que frequência fazer assembleia?", "Pelo menos uma vez por ano, para aprovar as contas, e sempre que o estatuto exigir, como nas eleições.")])
+
+guia_page("ferramentas-gratuitas",
+  "Ferramentas digitais gratuitas para ONGs – Tranx Social",
+  "Programas que oferecem tecnologia gratuita para OSCs: Google para Organizações sem Fins Lucrativos (Workspace e Ad Grants), Microsoft, Canva e TechSoup, e como usar IA no dia a dia.",
+  "Várias empresas de tecnologia oferecem ferramentas gratuitas ou com grande desconto para organizações sem fins lucrativos. Veja as principais e como aproveitá-las.",
+  """<h2>Programas para organizações sem fins lucrativos</h2>
+<table><tr><th>Programa</th><th>O que oferece</th></tr>
+<tr><td>Google para Organizações sem Fins Lucrativos</td><td>Google Workspace gratuito (e-mail com o domínio da OSC, Drive, Meet) e o Google Ad Grants, com crédito mensal para anúncios na busca do Google.</td></tr>
+<tr><td>Microsoft para Organizações sem Fins Lucrativos</td><td>Doações e descontos em Microsoft 365 e créditos de nuvem.</td></tr>
+<tr><td>Canva para Organizações sem Fins Lucrativos</td><td>Canva Pro gratuito para criar posts, relatórios e apresentações.</td></tr>
+<tr><td>TechSoup Brasil</td><td>Faz a validação da OSC para vários desses programas e oferece softwares com desconto.</td></tr></table>
+<p>Em geral, é preciso ter CNPJ ativo e comprovar a natureza sem fins lucrativos. A validação costuma levar alguns dias.</p>
+<h2>Como a inteligência artificial pode ajudar</h2>
+<ul>
+<li><b>Escrever projetos</b>: use a IA para organizar ideias, revisar o texto e adaptar uma proposta a editais diferentes. Sempre revise e confira os dados.</li>
+<li><b>Relatórios</b>: transforme anotações e números em relatórios claros para financiadores.</li>
+<li><b>Comunicação</b>: crie legendas para redes sociais, e-mails para doadores e roteiros de vídeo.</li>
+<li><b>Planilhas</b>: peça fórmulas para controlar doações, estoque de doações e frequência.</li>
+</ul>
+<p>Cuidado: não coloque dados pessoais de beneficiários em ferramentas de IA públicas.</p>""",
+  [("ONG pode ter e-mail profissional de graça?", "Sim. Pelo Google para Organizações sem Fins Lucrativos, a OSC validada recebe o Google Workspace gratuito, com e-mail no próprio domínio."),
+   ("O que é o Google Ad Grants?", "É um programa do Google que oferece crédito mensal para anúncios na busca às organizações sem fins lucrativos aprovadas. É uma boa forma de atrair voluntários e doadores."),
+   ("É seguro usar IA para escrever projetos?", "Sim, como apoio. A IA ajuda a estruturar e revisar, mas os dados, as metas e o orçamento devem ser conferidos por quem conhece a realidade da OSC.")])
+
+
 # ---------------- OSCs ----------------
 write("/osc/", head("Consultoria voluntária para OSCs – Tranx Social",
   "Orientação gratuita para organizações da sociedade civil: gestão, captação de recursos, MROSC, parcerias com o poder público e prestação de contas.", "/osc/") +
 """<main class="container">
 <section class="hero"><h1>Tranx Social: consultoria voluntária para OSCs</h1>
 <p>Apoio gratuito para associações, institutos e fundações que transformam suas comunidades. Fale com a gente e conte o que sua organização precisa.</p></section>
-<div class="grid">
-<div class="card"><div class="icon">📋</div><h3>Gestão e planejamento</h3><p>Organização interna, planejamento estratégico, estatuto e governança.</p></div>
-<div class="card"><div class="icon">💡</div><h3>Captação de recursos</h3><p>Editais, leis de incentivo, fundos da criança e do idoso, doações de pessoas e empresas.</p></div>
-<div class="card"><div class="icon">🏛️</div><h3>Parcerias com o poder público</h3><p>Termos de fomento e de colaboração conforme o MROSC (Lei 13.019/2014).</p></div>
-<div class="card"><div class="icon">🧾</div><h3>Prestação de contas</h3><p>Relatórios, controles financeiros e preparação para fiscalizações.</p></div>
-<div class="card"><div class="icon">🤖</div><h3>Ferramentas digitais e IA</h3><p>Como usar ferramentas gratuitas e inteligência artificial para ganhar tempo.</p></div>
-<div class="card"><div class="icon">🔗</div><h3>Rede de contatos</h3><p>Conexão com outras organizações, conselhos e parceiros.</p></div>
-</div>
+<h2 style="font-size:22px;margin:8px 0 4px">Guias práticos</h2>
+<p style="color:var(--muted);margin-bottom:8px">Orientações gratuitas para resolver os desafios mais comuns das OSCs.</p>
+<div class="grid">""" + "".join(f'<a class="card" href="/osc/guias/{s_}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s_, i, n, d in GUIAS) + """</div>
+<article class="content">
+<h2>Checklist rápido: sua OSC está pronta para captar recursos?</h2>
+<ul>
+<li>☐ Estatuto e ata da diretoria atual registrados em cartório, com mandato válido</li>
+<li>☐ CNPJ ativo e com dados atualizados</li>
+<li>☐ Certidões federal, FGTS, trabalhista, estadual e municipal em dia</li>
+<li>☐ Registro nos conselhos municipais da sua área de atuação (CMDCA, CMAS etc.)</li>
+<li>☐ Conta bancária em nome da OSC e contador que conhece o terceiro setor</li>
+<li>☐ Relatório anual com números, fotos e depoimentos</li>
+<li>☐ Pelo menos um projeto pronto, com metas, orçamento e cronograma</li>
+</ul>
+<p>Faltou algum item? Os guias acima explicam cada um, e você pode pedir orientação pelo formulário abaixo.</p>
+<h2>O que levar para o primeiro atendimento</h2>
+<p>Estatuto, última ata de eleição, cartão CNPJ, um resumo das atividades e, se houver, o edital ou a dúvida específica. Com isso, a conversa já começa pelo que importa.</p>
+</article>
+<div id="pedir-apoio"></div>
 <div class="calc">
 <form class="panel" id="osc-form">
 <h2>Peça orientação</h2>
@@ -442,7 +649,7 @@ open(os.path.join(OUT, "404.html"), "w").write(head("Página não encontrada –
 f"""<main class="container"><section class="hero"><h1>Página não encontrada</h1><p>Escolha uma das nossas calculadoras:</p></section><div class="grid">{cards}</div></main>""" + FOOT)
 
 # sitemap / robots
-urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/", "/sobre/", "/privacidade/"]
+urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/sobre/", "/privacidade/"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-06</lastmod></url>\n" for u in urls) + "</urlset>\n"
 open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)

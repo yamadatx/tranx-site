@@ -392,32 +392,8 @@ f"""<main class="container">
 """ + FOOT)
 
 
-# ---------------- Home Tranx (tecnologia) ----------------
-org_ld = {"@context": "https://schema.org", "@type": "Organization", "name": "Tranx", "url": SITE + "/", "email": "contato@tranx.com.br"}
-write("/", head("Tranx – Tecnologia, IA e impacto social",
-  "A Tranx cria ferramentas digitais gratuitas, oferece consultoria em inteligência artificial e processos e apoia organizações da sociedade civil.", "/", ld(org_ld)) +
-"""<main class="container">
-<section class="hero" style="padding:64px 0 32px">
-<p style="color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;margin-bottom:10px">Tecnologia · IA · Impacto social</p>
-<h1>Tecnologia que simplifica a vida de pessoas e organizações</h1>
-<p>Criamos ferramentas digitais gratuitas, aplicamos inteligência artificial a processos reais e colocamos esse conhecimento a serviço de quem transforma comunidades.</p>
-</section>
-<div class="grid">
-<a class="card" href="/calculadoras/"><div class="icon">🧮</div><h2>Tranx Calculadoras</h2><p>Salário líquido, rescisão, férias, 13º, CLT x PJ e mais. Grátis e atualizadas com as tabelas de 2026.</p></a>
-<a class="card" href="/osc/"><div class="icon">💚</div><h2>Tranx Social</h2><p>Consultoria voluntária para OSCs: gestão, captação de recursos, MROSC e prestação de contas.</p></a>
-<a class="card" href="/sobre/"><div class="icon">🤖</div><h2>IA e processos</h2><p>Diagnóstico de automação com inteligência artificial, mapeamento de processos e governança de IA para empresas.</p></a>
-</div>
-<article class="content">
-<h2>Calculadoras mais usadas</h2>
-<ul>
-<li><a href="/calculadoras/salario-liquido/">Calculadora de salário líquido 2026</a>, já com a isenção do IR até R$ 5 mil</li>
-<li><a href="/calculadoras/rescisao/">Calculadora de rescisão trabalhista</a></li>
-<li><a href="/calculadoras/clt-x-pj/">CLT x PJ: qual vale mais a pena?</a></li>
-<li><a href="/calculadoras/doacao-imposto-de-renda/">Quanto do seu IR você pode doar a projetos sociais</a></li>
-</ul>
-</article>
-</main>
-""" + FOOT)
+# A página inicial (index.html na raiz) é mantida à mão, com o visual original da Tranx.
+# Este gerador não a sobrescreve.
 
 # Redirecionamentos dos endereços antigos (antes de /calculadoras/)
 for s_, *_ in CALCS:

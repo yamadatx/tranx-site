@@ -20,7 +20,7 @@ O assistente usa a Gemini API (nível gratuito) por meio de um Cloudflare Worker
 
 1. No Worker, vá em **Settings** > **Variables and Secrets** > **Add**.
 2. Tipo **Secret**, nome `GEMINI_API_KEY`, valor: a chave do passo 1. Salve.
-3. Se o modelo padrão (`gemini-flash-latest`) não funcionar, adicione também uma variável do tipo **Text** chamada `GEMINI_MODEL` com o nome do modelo que aparece no AI Studio.
+3. O modelo padrão é `gemini-flash-lite-latest`, que responde em poucos segundos. Para trocar, adicione uma variável do tipo **Text** chamada `GEMINI_MODEL` com o nome do modelo (no Worker atual ela já está com `gemini-flash-lite-latest`). Evite `gemini-flash-latest`: no teste ele passou de 25 segundos.
 
 ## 4. Ligar no site
 

@@ -27,9 +27,13 @@ const TAB = {
 const IA_URL = "https://tranx-ia.yamadatx.workers.dev";
 
 async function perguntarIA(tipo, texto) {
-  const r = await fetch(IA_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, texto }) });
-  const j = await r.json().catch(() => ({}));
-  return j.resposta || j.erro || "O assistente está indisponível no momento.";
+  try {
+    const r = await fetch(IA_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, texto }), signal: AbortSignal.timeout(35000) });
+    const j = await r.json().catch(() => ({}));
+    return j.resposta || j.erro || "O assistente está indisponível no momento.";
+  } catch (e) {
+    return "O assistente demorou para responder. Tente de novo em instantes.";
+  }
 }
 
 function botaoIA(el) {

@@ -99,7 +99,8 @@ def calc_page(slug, title, h1, desc, intro, form, article, faq):
         {"@type": "ListItem", "position": 2, "name": "Calculadoras", "item": SITE + "/calculadoras/"},
         {"@type": "ListItem", "position": 3, "name": h1, "item": SITE + path}]}
     faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faq)
-    por_valor = '<section class="related"><h2>Salário líquido por valor</h2><div class="panel">' + "".join(f'<a href="{sal_slug(x)}" style="display:inline-block;margin:0 14px 8px 0">R$ {x:,}'.replace(",", ".") + '</a>' for x in SALARIOS) + '</div></section>'
+    _tit = {"salario-liquido": "Salário líquido por valor", "ferias": "Férias por valor de salário", "decimo-terceiro": "13º por valor de salário"}
+    por_valor = ('<section class="related"><h2>' + _tit[slug] + '</h2><div class="panel">' + "".join(f'<a href="/calculadoras/{slug}/{x}/" style="display:inline-block;margin:0 14px 8px 0">R$ {x:,}'.replace(",", ".") + '</a>' for x in SALARIOS) + '</div></section>') if slug in _tit else ""
     body = f"""<main class="container">
 <div class="breadcrumb"><a href="/">Tranx</a> › <a href="/calculadoras/">Calculadoras</a> › {h1}</div>
 <section class="hero" style="padding-top:20px"><h1>{h1}</h1><p>{intro}</p></section>
@@ -117,7 +118,7 @@ def calc_page(slug, title, h1, desc, intro, form, article, faq):
 <h2>Perguntas frequentes</h2>
 {faq_html}
 </article>
-{por_valor if slug == "salario-liquido" else ""}
+{por_valor}
 {related(slug)}
 </main>
 """
@@ -716,8 +717,90 @@ for i, v in enumerate(SALARIOS):
     write(sal_slug(v), head(title, desc, sal_slug(v), ld(faq_ld) + "\n" + ld(crumbs)) + body + FOOT)
 
 
+
+# ---------------- Férias e 13º por valor ----------------
+def _pagina_valor(kind, v):
+    b = float(v); nome = _brl0(b)
+    if kind == "ferias":
+        ferias = b; terco = b / 3; trib = ferias + terco
+        inss = _inss(trib); ir = _irrf(trib, inss)[0]; liq = trib - inss - ir
+        f20 = b / 30 * 20; t20 = f20 / 3; trib20 = f20 + t20; ab = b / 30 * 10; abt = ab / 3
+        inss20 = _inss(trib20); ir20 = _irrf(trib20, inss20)[0]; liq20 = trib20 + ab + abt - inss20 - ir20
+        deps = [(d, trib - inss - _irrf(trib, inss, d)[0]) for d in (0, 1, 2)]
+        path = f"/calculadoras/ferias/{v}/"; calc = f"/calculadoras/ferias/?salario={v}"
+        h1 = f"Férias de quem ganha {nome} em 2026"
+        title = f"Férias com salário de {nome} em 2026 – valor líquido com 1/3"
+        desc = f"Com salário de {nome}, as férias de 30 dias somam {_brl(trib)} brutos com o 1/3 e cerca de {_brl(liq)} líquidos. Veja também quanto recebe vendendo 10 dias."
+        intro = f"Com salário de {nome}, 30 dias de férias rendem cerca de <b style=\"color:#00e6c8;white-space:nowrap\">{_brl(liq)}</b> líquidos, já com o 1/3 constitucional."
+        big = ("Férias líquidas (30 dias)", liq)
+        linhas = [("Férias (30 dias)", ferias, ""), ("1/3 constitucional", terco, ""), ("INSS", inss, "neg"), ("Imposto de Renda (IRRF)", ir, "neg"), ("Total líquido", liq, "total")]
+        lado_titulo = "Vendendo 10 dias (abono)"
+        lado = f"""<table class="breakdown"><tr><td>Férias (20 dias) + 1/3</td><td>{_brl(trib20)}</td></tr><tr><td>Abono (10 dias) + 1/3</td><td>{_brl(ab + abt)}</td></tr><tr class="neg"><td>INSS + IR</td><td>- {_brl(inss20 + ir20)}</td></tr><tr class="total"><td>Total líquido</td><td>{_brl(liq20)}</td></tr></table><p style="margin-top:12px;color:var(--muted);font-size:14px">O abono não tem desconto de INSS nem de IR, por isso vender 10 dias rende {_brl(liq20 - liq)} a mais.</p>"""
+        passos = f"""<li><b>Férias de {_brl(ferias)} + 1/3 de {_brl(terco)}</b>: 30 dias equivalem a um salário, e a Constituição garante um terço a mais.</li>
+<li><b>INSS de {_brl(inss)}</b>: aplicado sobre {_brl(trib)}, pela tabela progressiva de 2026.</li>
+<li><b>IR de {_brl(ir)}</b>: tabela mensal de 2026 com a redução da Lei 15.270/2025 para rendimentos de até R$ 7.350.</li>"""
+        faq = [(f"Quanto recebo de férias ganhando {nome}?", f"Em 30 dias de férias, sem dependentes, o valor líquido é de cerca de {_brl(liq)}: {_brl(trib)} brutos menos {_brl(inss)} de INSS e {_brl(ir)} de IR."),
+               ("Vale a pena vender 10 dias de férias?", f"Financeiramente, sim: com salário de {nome} o total líquido passa para {_brl(liq20)}, porque o abono é isento de INSS e IR. Em troca, você descansa só 20 dias."),
+               ("Quando as férias são pagas?", "Até 2 dias antes do início do descanso. Atrasar o pagamento obriga a empresa a pagar em dobro.")]
+        outros = "Férias com outros salários"
+    else:
+        total = b; p1 = total / 2; inss = _inss(total); ir = _irrf(total, inss)[0]; p2 = total - p1 - inss - ir; liq = p1 + p2
+        deps = [(d, total - inss - _irrf(total, inss, d)[0]) for d in (0, 1, 2)]
+        path = f"/calculadoras/decimo-terceiro/{v}/"; calc = f"/calculadoras/decimo-terceiro/?salario={v}&meses=12"
+        h1 = f"13º salário de quem ganha {nome} em 2026"
+        title = f"13º salário de {nome} em 2026 – 1ª e 2ª parcela"
+        desc = f"Com salário de {nome}, a 1ª parcela do 13º é de {_brl(p1)} e a 2ª é de cerca de {_brl(p2)}, já com INSS e IR. Total líquido de {_brl(liq)}."
+        intro = f"Quem trabalhou o ano todo com salário de {nome} recebe cerca de <b style=\"color:#00e6c8;white-space:nowrap\">{_brl(liq)}</b> líquidos de 13º, divididos em duas parcelas."
+        big = ("13º líquido total (12 meses)", liq)
+        linhas = [("13º bruto", total, ""), ("1ª parcela (até 30/11)", p1, ""), ("INSS (na 2ª parcela)", inss, "neg"), ("IRRF (na 2ª parcela)", ir, "neg"), ("2ª parcela (até 20/12)", p2, ""), ("Total líquido", liq, "total")]
+        lado_titulo = "Trabalhou menos de 12 meses?"
+        meses_rows = "".join(f"<tr><td>{m} meses</td><td>{_brl(b / 12 * m - _inss(b / 12 * m) - _irrf(b / 12 * m, _inss(b / 12 * m))[0])}</td></tr>" for m in (3, 6, 9))
+        lado = f"""<table class="breakdown"><tr><td><b>Meses trabalhados</b></td><td><b>Líquido</b></td></tr>{meses_rows}</table><p style="margin-top:12px;color:var(--muted);font-size:14px">Cada mês com 15 dias ou mais trabalhados vale 1/12 do salário.</p>"""
+        passos = f"""<li><b>1ª parcela de {_brl(p1)}</b>: metade do salário, sem nenhum desconto, paga até 30 de novembro.</li>
+<li><b>INSS de {_brl(inss)} e IR de {_brl(ir)}</b>: calculados sobre o 13º inteiro e descontados todos na 2ª parcela. O IR do 13º é separado do salário do mês.</li>
+<li><b>2ª parcela de {_brl(p2)}</b>: o restante, pago até 20 de dezembro.</li>"""
+        faq = [(f"Quanto é a 2ª parcela do 13º de quem ganha {nome}?", f"Sem dependentes, a 2ª parcela é de cerca de {_brl(p2)}, porque o INSS ({_brl(inss)}) e o IR ({_brl(ir)}) são descontados todos nela."),
+               ("Por que a 2ª parcela é menor que a 1ª?", "Porque a 1ª parcela é paga sem descontos. O INSS e o Imposto de Renda do 13º inteiro saem da 2ª parcela."),
+               ("Quem ganha até R$ 5 mil paga IR no 13º?", "Em 2026, a redução da Lei 15.270/2025 vale também para o 13º, então quem recebe até R$ 5.000 fica isento.")]
+        outros = "13º com outros salários"
+    tabela = "".join(f"<tr><td>{'Sem dependentes' if d == 0 else str(d) + ' dependente' + ('s' if d > 1 else '')}</td><td><b>{_brl(x)}</b></td></tr>" for d, x in deps)
+    rows = "".join(f'<tr class="{t}"><td>{r}</td><td>{"- " if t == "neg" else ""}{_brl(x)}</td></tr>' for r, x, t in linhas)
+    base_path = path.rsplit("/", 2)[0] + "/"
+    viz = sorted(sorted([x for x in SALARIOS if x != v], key=lambda x: abs(x - v))[:6])
+    viz_html = "".join(f'<a class="card" href="{base_path}{x}/"><h3>Salário de {_brl0(float(x))}</h3><p>Ver o cálculo</p></a>' for x in viz)
+    secao = "Férias" if kind == "ferias" else "13º salário"
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Tranx", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": secao, "item": SITE + base_path},
+        {"@type": "ListItem", "position": 3, "name": nome, "item": SITE + path}]}
+    body = f"""<main class="container">
+<div class="breadcrumb"><a href="/">Tranx</a> › <a href="{base_path}">{secao}</a> › {nome}</div>
+<section class="hero"><h1>{h1}</h1><p>{intro}</p></section>
+<div class="calc">
+<div class="panel"><div class="result-big"><div class="label">{big[0]}</div><div class="value">{_brl(big[1])}</div></div><table class="breakdown">{rows}</table></div>
+<div class="panel"><h2>{lado_titulo}</h2>{lado}
+<h2 style="margin-top:22px">Com dependentes</h2><table class="breakdown">{tabela}</table>
+<a class="card" href="{calc}" style="margin-top:16px;padding:16px 20px"><h3>Abrir a calculadora com {nome} →</h3><p>Ajuste dias, médias e dependentes e peça a explicação da IA.</p></a></div>
+</div>
+<div class="ad-slot"><!-- ANÚNCIO: bloco AdSense --></div>
+<article class="content">
+<h2>Como chegamos a esse valor</h2>
+<ol>{passos}</ol>
+<p>Valores estimados para trabalhador CLT, sem médias de horas extras ou adicionais. O valor exato depende do holerite.</p>
+<h2>Perguntas frequentes</h2>
+{"".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faq)}
+</article>
+<section class="related"><h2>{outros}</h2><div class="grid" style="padding:0">{viz_html}</div></section>
+</main>
+"""
+    write(path, head(title, desc, path, ld(faq_ld) + "\n" + ld(crumbs)) + body + FOOT)
+    return path
+
+PAGINAS_VALOR = [_pagina_valor(k, v) for k in ("ferias", "decimo-terceiro") for v in SALARIOS]
+
 # sitemap / robots
-urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/sobre/", "/privacidade/"] + [sal_slug(x) for x in SALARIOS]
+urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/sobre/", "/privacidade/"] + [sal_slug(x) for x in SALARIOS] + PAGINAS_VALOR
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-06</lastmod></url>\n" for u in urls) + "</urlset>\n"
 open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)

@@ -340,7 +340,7 @@ def guia_page(slug, title, desc, intro, body, faq):
 {faq_html}
 <div class="note">Este guia traz orientações gerais e não substitui a análise de um contador ou advogado. A legislação muda: confira sempre a norma atual e as regras do seu município ou estado.</div>
 </article>
-<div class="panel" style="margin-bottom:32px;text-align:center"><h2>Precisa de ajuda com isso?</h2><p style="color:var(--muted);margin-bottom:14px">A Tranx Social orienta OSCs de forma voluntária e gratuita.</p><a class="primary" href="/osc/#pedir-apoio" style="display:inline-block;background:var(--accent);color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700">Pedir orientação</a></div>
+<div class="panel" style="margin-bottom:32px"><h2>Onde buscar apoio especializado</h2><p style="color:var(--muted)">A Tranx Social é um espaço informativo. Para orientação sobre o caso da sua organização, procure um contador ou advogado com experiência no terceiro setor, o conselho municipal da sua área de atuação ou institutos especializados em apoio a OSCs da sua região.</p></div>
 <section class="related"><h2>Outros guias</h2><div class="grid" style="padding:0">{outros}</div></section>
 </main>
 """ + FOOT)
@@ -509,11 +509,11 @@ guia_page("ferramentas-gratuitas",
 
 
 # ---------------- OSCs ----------------
-write("/osc/", head("Consultoria voluntária para OSCs – Tranx Social",
-  "Orientação gratuita para organizações da sociedade civil: gestão, captação de recursos, MROSC, parcerias com o poder público e prestação de contas.", "/osc/") +
+write("/osc/", head("Tranx Social – Guias e informações para OSCs",
+  "Guias gratuitos para organizações da sociedade civil: regularização, captação de recursos, MROSC, prestação de contas, gestão e ferramentas digitais.", "/osc/") +
 """<main class="container">
-<section class="hero"><h1>Tranx Social: consultoria voluntária para OSCs</h1>
-<p>Apoio gratuito para associações, institutos e fundações que transformam suas comunidades. Fale com a gente e conte o que sua organização precisa.</p></section>
+<section class="hero"><h1>Tranx Social: informação para quem transforma comunidades</h1>
+<p>Guias gratuitos e em linguagem simples para associações, institutos e fundações organizarem a gestão, captarem recursos e firmarem parcerias.</p></section>
 <h2 style="font-size:22px;margin:8px 0 4px">Guias práticos</h2>
 <p style="color:var(--muted);margin-bottom:8px">Orientações gratuitas para resolver os desafios mais comuns das OSCs.</p>
 <div class="grid">""" + "".join(f'<a class="card" href="/osc/guias/{s_}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s_, i, n, d in GUIAS) + """</div>
@@ -528,61 +528,14 @@ write("/osc/", head("Consultoria voluntária para OSCs – Tranx Social",
 <li>☐ Relatório anual com números, fotos e depoimentos</li>
 <li>☐ Pelo menos um projeto pronto, com metas, orçamento e cronograma</li>
 </ul>
-<p>Faltou algum item? Os guias acima explicam cada um, e você pode pedir orientação pelo formulário abaixo.</p>
-<h2>O que levar para o primeiro atendimento</h2>
-<p>Estatuto, última ata de eleição, cartão CNPJ, um resumo das atividades e, se houver, o edital ou a dúvida específica. Com isso, a conversa já começa pelo que importa.</p>
+<p>Faltou algum item? Os guias acima explicam cada um.</p>
+<h2>Para quem quer apoiar uma OSC</h2>
+<p>Você pode destinar até 6% do seu Imposto de Renda a projetos sociais sem pagar nada a mais. <a href="/calculadoras/doacao-imposto-de-renda/">Calcule quanto você pode doar</a>.</p>
+<h2>Onde buscar apoio especializado</h2>
+<p>Este espaço é informativo e não presta consultoria. Para orientação sobre o caso da sua organização, procure um contador ou advogado com experiência no terceiro setor, o conselho municipal da sua área de atuação ou institutos especializados em apoio a OSCs da sua região.</p>
+<p style="color:var(--muted);font-size:14px">As informações destes guias são gerais e podem mudar com a legislação. Confira sempre as normas atuais.</p>
 </article>
-<div id="pedir-apoio"></div>
-<div class="calc">
-<form class="panel" id="osc-form">
-<h2>Peça orientação</h2>
-<input type="hidden" name="access_key" value="a7aaf812-f14f-46cc-8686-889bc65b10d2">
-<input type="hidden" name="subject" value="Novo pedido de OSC pelo site Tranx">
-<input type="hidden" name="from_name" value="Tranx Social">
-<input type="checkbox" name="botcheck" style="display:none">
-<div class="field"><label for="nome">Seu nome</label><input id="nome" name="nome" required></div>
-<div class="field"><label for="organizacao">Organização</label><input id="organizacao" name="organizacao" required></div>
-<div class="row2"><div class="field"><label for="cidade">Cidade/UF</label><input id="cidade" name="cidade"></div>
-<div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" required></div></div>
-<div class="field"><label for="area">Em que podemos ajudar?</label><select id="area" name="area">
-<option>Gestão e planejamento</option><option>Captação de recursos</option><option>Parcerias com o poder público (MROSC)</option><option>Prestação de contas</option><option>Ferramentas digitais e IA</option><option>Outro</option></select></div>
-<div class="field"><label for="mensagem">Conte um pouco sobre a organização e a necessidade</label><textarea id="mensagem" name="mensagem" rows="5" style="width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;font:inherit"></textarea></div>
-<button class="primary" type="submit" id="osc-btn">Enviar pedido</button>
-<div id="osc-status" class="note" style="display:none"></div>
-<div id="osc-ia" class="ia-resposta" hidden></div>
-</form>
-<article class="panel">
-<h2>Como funciona</h2>
-<ol style="padding-left:20px">
-<li style="margin-bottom:10px">Você conta o que sua organização precisa pelo formulário.</li>
-<li style="margin-bottom:10px">Respondemos por e-mail em até alguns dias para combinar uma conversa.</li>
-<li style="margin-bottom:10px">Fazemos um diagnóstico e indicamos os próximos passos, materiais ou contatos.</li></ol>
-<p style="color:var(--muted);font-size:14px">O atendimento é voluntário e sem custo, conforme a disponibilidade da agenda.</p>
-<h2 style="margin-top:20px">Para quem quer apoiar uma OSC</h2>
-<p>Você sabia que pode destinar até 6% do seu Imposto de Renda a projetos sociais sem pagar nada a mais? <a href="/calculadoras/doacao-imposto-de-renda/">Calcule quanto você pode doar</a>.</p>
-</article>
-</div>
 </main>
-<script>
-window.addEventListener('DOMContentLoaded', () => document.getElementById('osc-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = document.getElementById('osc-btn'), st = document.getElementById('osc-status');
-  btn.disabled = true; btn.textContent = 'Enviando...';
-  try {
-    const r = await fetch('https://api.web3forms.com/submit', {method:'POST', headers:{'Content-Type':'application/json',Accept:'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData(e.target)))});
-    const j = await r.json();
-    st.textContent = j.success ? 'Pedido enviado! Responderemos em breve por e-mail.' : 'Não foi possível enviar. Escreva para contato@tranx.com.br.';
-    if (j.success && IA_URL) {
-      const d = Object.fromEntries(new FormData(e.target));
-      const box = document.getElementById('osc-ia');
-      box.hidden = false; box.textContent = 'Preparando uma primeira orientação...';
-      box.textContent = await perguntarIA('osc', `Organização: ${d.organizacao} (${d.cidade})\nÁrea: ${d.area}\nNecessidade: ${d.mensagem}`);
-    }
-    if (j.success) e.target.reset();
-  } catch (err) { st.textContent = 'Não foi possível enviar. Escreva para contato@tranx.com.br.'; }
-  st.style.display = 'block'; btn.disabled = false; btn.textContent = 'Enviar pedido';
-}));
-</script>
 """ + FOOT)
 
 # ---------------- Home ----------------
@@ -595,7 +548,7 @@ f"""<main class="container">
 <section class="hero" style="padding-top:20px"><h1>Calculadoras trabalhistas e financeiras</h1>
 <p>Simule salário líquido, rescisão, férias, 13º e mais, grátis e já com as tabelas de 2026 e a nova isenção do Imposto de Renda para quem ganha até R$ 5 mil.</p></section>
 <div class="grid">{cards}</div>
-<a class="card" href="/osc/" style="margin-bottom:24px;border-color:var(--accent);background:var(--accent-soft)"><div class="icon">💚</div><h2>Tranx Social: consultoria voluntária para OSCs</h2><p>Sua organização da sociedade civil precisa de ajuda com gestão, captação de recursos, parcerias com o poder público ou prestação de contas? Oferecemos orientação gratuita.</p></a>
+<a class="card" href="/osc/" style="margin-bottom:24px;border-color:var(--accent);background:var(--accent-soft)"><div class="icon">💚</div><h2>Tranx Social: guias para OSCs</h2><p>Informações gratuitas para organizações da sociedade civil sobre regularização, captação de recursos, parcerias com o poder público e prestação de contas.</p></a>
 <article class="content">
 <h2>Atualizadas com as regras de 2026</h2>
 <p>Todas as calculadoras usam a tabela do INSS de 2026 (teto de R$ 8.475,55), a tabela do Imposto de Renda e a redução criada pela Lei 15.270/2025, que zera o imposto de quem recebe até R$ 5.000 por mês.</p>

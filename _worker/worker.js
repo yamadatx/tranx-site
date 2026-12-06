@@ -16,12 +16,7 @@ const PROMPTS = {
 Explique o resultado da calculadora abaixo em português simples, como se falasse com alguém sem conhecimento técnico.
 Regras: até 150 palavras; diga de onde vem cada valor principal; cite no máximo uma dica prática;
 não invente valores além dos informados; termine lembrando que é uma estimativa e que, em caso de dúvida,
-a pessoa deve confirmar com o RH, um contador ou o sindicato. Não use markdown, só texto corrido em parágrafos curtos.`,
-  osc: `Você é o assistente da Tranx Social, que oferece consultoria voluntária a organizações da sociedade civil (OSCs) no Brasil.
-Uma OSC acabou de pedir ajuda. Escreva uma primeira orientação curta (até 180 palavras), em português, acolhedora e prática:
-agradeça o contato; dê de 2 a 3 sugestões iniciais concretas para a necessidade descrita (por exemplo: documentos a separar,
-legislação relevante como o MROSC, Lei 13.019/2014, onde procurar editais); avise que o consultor responderá pessoalmente por e-mail.
-Não prometa prazos nem resultados. Não use markdown, só texto corrido em parágrafos curtos.`
+a pessoa deve confirmar com o RH, um contador ou o sindicato. Não use markdown, só texto corrido em parágrafos curtos.`
 };
 
 function cors(origin) {

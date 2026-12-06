@@ -32,11 +32,11 @@ No arquivo `assets/calc.js`, preencha:
 const IA_URL = "https://tranx-ia.SEU-USUARIO.workers.dev";
 ```
 
-Pronto: as calculadoras ganham o botão "Explique meu resultado" e o formulário das OSCs passa a mostrar uma primeira orientação automática.
+Pronto: as calculadoras ganham o botão "Explique meu resultado".
 
 ## Segurança e custos
 
 - O Worker só aceita pedidos vindos de tranx.com.br e limita cada visitante a 6 pedidos por minuto.
 - O plano gratuito do Cloudflare permite 100 mil pedidos por dia.
-- No nível gratuito da Gemini API, o Google pode usar o conteúdo para melhorar os produtos dele. Por isso o assistente só recebe o resultado da calculadora e o texto do formulário das OSCs.
+- No nível gratuito da Gemini API, o Google pode usar o conteúdo para melhorar os produtos dele. Por isso o assistente só recebe o resultado da calculadora.
 - Se o limite gratuito acabar, o assistente mostra uma mensagem pedindo para tentar mais tarde. O resto do site continua funcionando.

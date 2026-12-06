@@ -39,11 +39,12 @@ def head(title, desc, path, extra=""):
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={VERSAO}">
 <!-- Google tag -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJLFRST7"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DX09ZYWTSW"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){{dataLayer.push(arguments);}}
   gtag('js', new Date());
+  gtag('config', 'G-DX09ZYWTSW');
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1570047306225957" crossorigin="anonymous"></script>
 {extra}

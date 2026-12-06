@@ -4,7 +4,7 @@ Site da Tranx (tecnologia, IA e impacto social), publicado em https://tranx.com.
 
 - `/` página inicial da Tranx
 - `/calculadoras/` portal de calculadoras trabalhistas e financeiras
-- `/osc/` Tranx Social, consultoria voluntária para OSCs
+- `/osc/` Tranx Social, guias informativos para OSCs
 
 Os endereços antigos das calculadoras (ex.: `/rescisao/`) redirecionam para `/calculadoras/...`.
 

@@ -28,8 +28,11 @@ def head(title, desc, path, extra=""):
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="pt_BR">
-<meta name="theme-color" content="#0a7c6b">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a7c6b'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>T</text></svg>">
+<meta name="theme-color" content="#080c10">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><rect width='36' height='36' rx='8' fill='%23080c10'/><polygon points='18,5 31,30 5,30' stroke='%2300e6c8' stroke-width='2' fill='none'/><circle cx='18' cy='20' r='3' fill='%2300e6c8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 <!-- Google tag -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJLFRST7"></script>
@@ -43,7 +46,7 @@ def head(title, desc, path, extra=""):
 </head>
 <body>
 <header class="site"><div class="container">
-<a class="brand" href="/">{BRAND}</a>
+<a class="logo" href="/" aria-label="Tranx, página inicial"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><polygon points="18,2 34,32 2,32" stroke="#00e6c8" stroke-width="1.5" fill="none"/><polygon points="18,10 28,28 8,28" fill="#00e6c8" opacity="0.15"/><line x1="18" y1="2" x2="18" y2="32" stroke="#00e6c8" stroke-width="1" opacity="0.5"/><circle cx="18" cy="18" r="3" fill="#00e6c8"/></svg><span class="brand">{BRAND}</span></a>
 <nav class="main">
 <a href="/calculadoras/">Calculadoras</a>
 <a href="/calculadoras/salario-liquido/">Salário líquido</a>
@@ -548,7 +551,7 @@ f"""<main class="container">
 <section class="hero" style="padding-top:20px"><h1>Calculadoras trabalhistas e financeiras</h1>
 <p>Simule salário líquido, rescisão, férias, 13º e mais, grátis e já com as tabelas de 2026 e a nova isenção do Imposto de Renda para quem ganha até R$ 5 mil.</p></section>
 <div class="grid">{cards}</div>
-<a class="card" href="/osc/" style="margin-bottom:24px;border-color:var(--accent);background:var(--accent-soft)"><div class="icon">💚</div><h2>Tranx Social: guias para OSCs</h2><p>Informações gratuitas para organizações da sociedade civil sobre regularização, captação de recursos, parcerias com o poder público e prestação de contas.</p></a>
+<a class="card" href="/osc/" style="margin-bottom:28px;border-color:rgba(0,137,122,.35);background:linear-gradient(135deg,#ecfaf7,#eef4ff)"><div class="icon">💚</div><h2>Tranx Social: guias para OSCs</h2><p>Informações gratuitas para organizações da sociedade civil sobre regularização, captação de recursos, parcerias com o poder público e prestação de contas.</p></a>
 <article class="content">
 <h2>Atualizadas com as regras de 2026</h2>
 <p>Todas as calculadoras usam a tabela do INSS de 2026 (teto de R$ 8.475,55), a tabela do Imposto de Renda e a redução criada pela Lei 15.270/2025, que zera o imposto de quem recebe até R$ 5.000 por mês.</p>

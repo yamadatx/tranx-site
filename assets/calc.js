@@ -363,6 +363,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector("form[data-calc]");
   if (!form) return;
   form.addEventListener("submit", e => { e.preventDefault(); CALC[form.dataset.calc](); });
+  // Preenche pelo link (ex.: ?bruto=3000) e já calcula
+  const qs = new URLSearchParams(location.search);
+  let preenchido = false;
+  qs.forEach((v, k) => { const el = form.querySelector("#" + CSS.escape(k)); if (el && /^[\d.,]+$/.test(v)) { el.value = v; preenchido = true; } });
+  if (preenchido) CALC[form.dataset.calc]();
   const motivo = document.getElementById("motivo");
   if (motivo) {
     const sync = () => {

@@ -17,6 +17,9 @@ CALCS = [
   ("doacao-imposto-de-renda", "🤝", "Doação do Imposto de Renda", "Veja quanto do seu IR você pode destinar a projetos sociais sem pagar nada a mais."),
 ]
 
+SALARIOS = [1621, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 3800, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 9000, 10000, 12000, 15000]
+def sal_slug(v): return f"/calculadoras/salario-liquido/{v}/"
+
 def head(title, desc, path, extra=""):
     url = SITE + path
     return f"""<!DOCTYPE html>
@@ -96,6 +99,7 @@ def calc_page(slug, title, h1, desc, intro, form, article, faq):
         {"@type": "ListItem", "position": 2, "name": "Calculadoras", "item": SITE + "/calculadoras/"},
         {"@type": "ListItem", "position": 3, "name": h1, "item": SITE + path}]}
     faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faq)
+    por_valor = '<section class="related"><h2>Salário líquido por valor</h2><div class="panel">' + "".join(f'<a href="{sal_slug(x)}" style="display:inline-block;margin:0 14px 8px 0">R$ {x:,}'.replace(",", ".") + '</a>' for x in SALARIOS) + '</div></section>'
     body = f"""<main class="container">
 <div class="breadcrumb"><a href="/">Tranx</a> › <a href="/calculadoras/">Calculadoras</a> › {h1}</div>
 <section class="hero" style="padding-top:20px"><h1>{h1}</h1><p>{intro}</p></section>
@@ -113,6 +117,7 @@ def calc_page(slug, title, h1, desc, intro, form, article, faq):
 <h2>Perguntas frequentes</h2>
 {faq_html}
 </article>
+{por_valor if slug == "salario-liquido" else ""}
 {related(slug)}
 </main>
 """
@@ -609,8 +614,110 @@ write("/privacidade/", head("Política de privacidade – Tranx", "Política de 
 open(os.path.join(OUT, "404.html"), "w").write(head("Página não encontrada – Tranx", "Página não encontrada.", "/404.html") +
 f"""<main class="container"><section class="hero"><h1>Página não encontrada</h1><p>Escolha uma das nossas calculadoras:</p></section><div class="grid">{cards}</div></main>""" + FOOT)
 
+
+# ---------------- Salário líquido por valor (páginas de casos específicos) ----------------
+import math as _m
+_INSS = [(1621.00, 0.075), (2902.84, 0.09), (4354.27, 0.12), (8475.55, 0.14)]
+_IRRF = [(2428.80, 0, 0), (2826.65, 0.075, 182.16), (3751.05, 0.15, 394.16), (4664.68, 0.225, 675.49), (float("inf"), 0.275, 908.73)]
+def _r2(v): return _m.floor(v * 100 + 0.5) / 100
+def _inss(b):
+    t, ant = 0.0, 0.0
+    for lim, a in _INSS:
+        if b <= ant: break
+        t += (min(b, lim) - ant) * a; ant = lim
+    return _r2(t)
+def _irrf(b, inss, dep=0):
+    legais = inss + dep * 189.59
+    ded = max(legais, 607.20)
+    base = max(0.0, b - ded)
+    imp = 0.0
+    for lim, a, d in _IRRF:
+        if base <= lim: imp = base * a - d; break
+    imp = max(0.0, imp)
+    if b <= 5000: red = min(312.89, imp)
+    elif b <= 7350: red = min(max(0.0, 978.62 - 0.133145 * b), imp)
+    else: red = 0.0
+    return _r2(max(0.0, imp - red)), _r2(base), ded > legais
+def _brl(v):
+    s = f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return "R$ " + s
+def _brl0(v):
+    return "R$ " + f"{v:,.0f}".replace(",", ".") if v == int(v) else _brl(v)
+
+
+for i, v in enumerate(SALARIOS):
+    b = float(v)
+    inss = _inss(b)
+    linhas = []
+    for dep in (0, 1, 2):
+        ir, base, simpl = _irrf(b, inss, dep)
+        linhas.append((dep, ir, b - inss - ir, base, simpl))
+    ir0, liq0, base0, simpl0 = linhas[0][1], linhas[0][2], linhas[0][3], linhas[0][4]
+    aliq = (inss + ir0) / b * 100
+    nome = _brl0(b)
+    minimo = " (salário mínimo de 2026)" if v == 1621 else ""
+    if b <= 5000:
+        frase_ir = "Como o salário é de até R$ 5.000, a redução criada pela Lei 15.270/2025 zera o Imposto de Renda." if ir0 == 0 else ""
+    elif b <= 7350:
+        frase_ir = "Como o salário fica entre R$ 5.000 e R$ 7.350, a Lei 15.270/2025 dá uma redução parcial no Imposto de Renda."
+    else:
+        frase_ir = "Acima de R$ 7.350 não há redução da Lei 15.270/2025, e o imposto segue a tabela normal."
+    teto = " Como o salário passa do teto de R$ 8.475,55, o INSS fica no valor máximo." if b > 8475.55 else ""
+    tabela = "".join(f"<tr><td>{'Sem dependentes' if d == 0 else str(d) + ' dependente' + ('s' if d > 1 else '')}</td><td>{_brl(irv)}</td><td><b>{_brl(lq)}</b></td></tr>" for d, irv, lq, _, _ in linhas)
+    viz = [x for x in SALARIOS if x != v]
+    viz = sorted(viz, key=lambda x: abs(x - v))[:6]
+    viz_html = "".join(f'<a class="card" href="{sal_slug(x)}"><h3>Salário de {_brl0(float(x))}</h3><p>Líquido: {_brl(float(x) - _inss(float(x)) - _irrf(float(x), _inss(float(x)))[0])}</p></a>' for x in sorted(viz))
+    title = f"Salário líquido de {nome} em 2026 – quanto cai na conta"
+    desc = f"Quem ganha {nome} brutos em 2026 recebe cerca de {_brl(liq0)} líquidos. Veja o desconto de INSS ({_brl(inss)}) e de Imposto de Renda, com e sem dependentes."
+    faq = [(f"Quanto é o líquido de um salário de {nome} em 2026?", f"Sem dependentes e sem outros descontos, o salário líquido é de {_brl(liq0)}. O INSS desconta {_brl(inss)} e o Imposto de Renda, {_brl(ir0)}."),
+           (f"Quem ganha {nome} paga Imposto de Renda em 2026?", f"{'Não. ' if ir0 == 0 else 'Sim. '}Sem dependentes, o imposto retido é de {_brl(ir0)} por mês. {frase_ir}".strip()),
+           ("O vale-transporte entra nessa conta?", "Não. A empresa pode descontar até 6% do salário básico para o vale-transporte. Use a calculadora completa e informe esse valor em Outros descontos.")]
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Tranx", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Salário líquido", "item": SITE + "/calculadoras/salario-liquido/"},
+        {"@type": "ListItem", "position": 3, "name": nome, "item": SITE + sal_slug(v)}]}
+    body = f"""<main class="container">
+<div class="breadcrumb"><a href="/">Tranx</a> › <a href="/calculadoras/salario-liquido/">Salário líquido</a> › {nome}</div>
+<section class="hero"><h1>Salário líquido de {nome} em 2026</h1><p>Quem tem carteira assinada e ganha {nome} brutos{minimo} recebe cerca de <b style="color:#00e6c8;white-space:nowrap">{_brl(liq0)}</b> por mês, depois do INSS e do Imposto de Renda.</p></section>
+<div class="calc">
+<div class="panel">
+<div class="result-big"><div class="label">Salário líquido (sem dependentes)</div><div class="value">{_brl(liq0)}</div></div>
+<table class="breakdown">
+<tr><td>Salário bruto</td><td>{_brl(b)}</td></tr>
+<tr class="neg"><td>INSS</td><td>- {_brl(inss)}</td></tr>
+<tr class="neg"><td>Imposto de Renda (IRRF)</td><td>- {_brl(ir0)}</td></tr>
+<tr class="total"><td>Salário líquido</td><td>{_brl(liq0)}</td></tr>
+<tr><td>Alíquota efetiva total</td><td>{f"{aliq:.1f}".replace(".", ",")}%</td></tr>
+</table>
+</div>
+<div class="panel">
+<h2>Com dependentes</h2>
+<table class="breakdown"><tr><td><b>Dependentes</b></td><td><b>IR</b></td><td><b>Líquido</b></td></tr>{tabela}</table>
+<p style="margin-top:18px;color:var(--muted);font-size:14px">Tem pensão, vale-transporte ou plano de saúde? Faça a conta completa:</p>
+<a class="card" href="/calculadoras/salario-liquido/?bruto={v}" style="margin-top:10px;padding:16px 20px"><h3>Abrir a calculadora com {nome} →</h3><p>Inclua outros descontos e peça a explicação da IA.</p></a>
+</div>
+</div>
+<div class="ad-slot"><!-- ANÚNCIO: bloco AdSense --></div>
+<article class="content">
+<h2>Como chegamos a {_brl(liq0)}</h2>
+<ol>
+<li><b>INSS de {_brl(inss)}</b>: a tabela de 2026 é progressiva, com 7,5%, 9%, 12% e 14%, cada faixa aplicada só sobre a parte do salário dentro dela.{teto}</li>
+<li><b>Base do Imposto de Renda de {_brl(base0)}</b>: salário menos {'o desconto simplificado de R$ 607,20, que é maior que o INSS' if simpl0 else 'o INSS'}.</li>
+<li><b>Imposto de Renda de {_brl(ir0)}</b>: aplicamos a tabela mensal de 2026. {frase_ir}</li>
+</ol>
+<p>Os valores são estimativas para o trabalhador CLT sem outros descontos. O holerite pode mudar por horas extras, faltas, benefícios ou acordos coletivos.</p>
+<h2>Perguntas frequentes</h2>
+{"".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faq)}
+</article>
+<section class="related"><h2>Outros salários</h2><div class="grid" style="padding:0">{viz_html}</div></section>
+</main>
+"""
+    write(sal_slug(v), head(title, desc, sal_slug(v), ld(faq_ld) + "\n" + ld(crumbs)) + body + FOOT)
+
+
 # sitemap / robots
-urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/sobre/", "/privacidade/"]
+urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/sobre/", "/privacidade/"] + [sal_slug(x) for x in SALARIOS]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-06</lastmod></url>\n" for u in urls) + "</urlset>\n"
 open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)

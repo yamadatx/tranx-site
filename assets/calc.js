@@ -1,0 +1,348 @@
+/* Calculadoras Tranx — tabelas vigentes em 2026.
+   INSS: Portaria Interministerial MPS/MF nº 13/2026.
+   IRRF: tabela progressiva mensal + redução da Lei 15.270/2025.
+   Atualize o objeto TAB quando as tabelas mudarem. */
+const TAB = {
+  ano: 2026,
+  salarioMinimo: 1621.00,
+  inss: [ // [limite superior da faixa, alíquota]
+    [1621.00, 0.075],
+    [2902.84, 0.09],
+    [4354.27, 0.12],
+    [8475.55, 0.14]
+  ],
+  irrf: [ // [limite superior da base, alíquota, parcela a deduzir]
+    [2428.80, 0, 0],
+    [2826.65, 0.075, 182.16],
+    [3751.05, 0.15, 394.16],
+    [4664.68, 0.225, 675.49],
+    [Infinity, 0.275, 908.73]
+  ],
+  dependente: 189.59,
+  descontoSimplificado: 607.20,
+  reducao: { isencaoAte: 5000.00, reducaoMax: 312.89, faixaAte: 7350.00, a: 978.62, b: 0.133145 }
+};
+
+const brl = v => (v < 0 ? "-" : "") + "R$ " + Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const r2 = v => Math.round(v * 100) / 100;
+const num = id => {
+  const el = document.getElementById(id);
+  if (!el) return 0;
+  const s = String(el.value).trim().replace(/\s/g, "");
+  if (!s) return 0;
+  // aceita "3.500,50", "3500,50" e "3500.50"
+  const n = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
+  const v = parseFloat(n);
+  return isNaN(v) ? 0 : v;
+};
+const val = id => (document.getElementById(id) || {}).value;
+const checked = id => !!(document.getElementById(id) || {}).checked;
+
+function calcINSS(base) {
+  let total = 0, anterior = 0;
+  for (const [lim, aliq] of TAB.inss) {
+    if (base <= anterior) break;
+    total += (Math.min(base, lim) - anterior) * aliq;
+    anterior = lim;
+  }
+  return r2(total);
+}
+
+/* IRRF mensal (também usado no 13º, com tributação exclusiva).
+   bruto = rendimentos tributáveis; inss = contribuição descontada. */
+function calcIRRF(bruto, inss, dependentes = 0, outrasDeducoes = 0) {
+  const legais = inss + dependentes * TAB.dependente + outrasDeducoes;
+  const deducao = Math.max(legais, TAB.descontoSimplificado);
+  const base = Math.max(0, bruto - deducao);
+  let imposto = 0;
+  for (const [lim, aliq, ded] of TAB.irrf) {
+    if (base <= lim) { imposto = base * aliq - ded; break; }
+  }
+  imposto = Math.max(0, imposto);
+  const R = TAB.reducao;
+  let reducao = 0;
+  if (bruto <= R.isencaoAte) reducao = Math.min(R.reducaoMax, imposto);
+  else if (bruto <= R.faixaAte) reducao = Math.min(Math.max(0, R.a - R.b * bruto), imposto);
+  return { imposto: r2(Math.max(0, imposto - reducao)), base: r2(base), deducao: r2(deducao), usouSimplificado: deducao > legais };
+}
+
+function render(target, destaque, linhas, nota) {
+  const el = document.getElementById(target);
+  let html = `<div class="result-big"><div class="label">${destaque[0]}</div><div class="value">${brl(destaque[1])}</div></div><table class="breakdown">`;
+  for (const l of linhas) {
+    const [rot, v, tipo] = l;
+    html += `<tr class="${tipo || ""}"><td>${rot}</td><td>${typeof v === "number" ? (tipo === "neg" ? "- " + brl(v) : brl(v)) : v}</td></tr>`;
+  }
+  html += "</table>";
+  if (nota) html += `<div class="note">${nota}</div>`;
+  el.innerHTML = html;
+  if (window.innerWidth < 820) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- Datas ---------- */
+const parseDate = s => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const addDays = (d, n) => new Date(d.getTime() + n * 86400000);
+const daysInMonth = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+function anosCompletos(ini, fim) {
+  let a = fim.getUTCFullYear() - ini.getUTCFullYear();
+  if (fim.getUTCMonth() < ini.getUTCMonth() || (fim.getUTCMonth() === ini.getUTCMonth() && fim.getUTCDate() < ini.getUTCDate())) a--;
+  return Math.max(0, a);
+}
+// meses do ano de "fim" com 15 dias ou mais trabalhados (avos de 13º)
+function avos13(ini, fim) {
+  const ano = fim.getUTCFullYear();
+  let avos = 0;
+  for (let m = 0; m <= fim.getUTCMonth(); m++) {
+    const iniMes = new Date(Date.UTC(ano, m, 1));
+    const fimMes = new Date(Date.UTC(ano, m, daysInMonth(ano, m)));
+    const a = ini > iniMes ? ini : iniMes;
+    const b = fim < fimMes ? fim : fimMes;
+    if (b >= a && (b - a) / 86400000 + 1 >= 15) avos++;
+  }
+  return avos;
+}
+// avos de férias proporcionais desde o último aniversário de admissão
+function avosFerias(ini, fim) {
+  const anos = anosCompletos(ini, fim);
+  const aniv = new Date(Date.UTC(ini.getUTCFullYear() + anos, ini.getUTCMonth(), ini.getUTCDate()));
+  let meses = (fim.getUTCFullYear() - aniv.getUTCFullYear()) * 12 + fim.getUTCMonth() - aniv.getUTCMonth();
+  let ref = new Date(Date.UTC(aniv.getUTCFullYear(), aniv.getUTCMonth() + meses, aniv.getUTCDate()));
+  if (ref > fim) { meses--; ref = new Date(Date.UTC(aniv.getUTCFullYear(), aniv.getUTCMonth() + meses, aniv.getUTCDate())); }
+  const resto = (fim - ref) / 86400000 + 1;
+  if (resto >= 15) meses++;
+  return Math.min(12, Math.max(0, meses));
+}
+
+/* ---------- Calculadoras ---------- */
+const CALC = {
+  "salario-liquido"() {
+    const bruto = num("bruto"), dep = num("dependentes"), outros = num("outros"), pensao = num("pensao");
+    if (bruto <= 0) return alert("Informe o salário bruto.");
+    const inss = calcINSS(bruto);
+    const ir = calcIRRF(bruto, inss, dep, pensao);
+    const liquido = bruto - inss - ir.imposto - outros - pensao;
+    render("resultado", ["Salário líquido", liquido], [
+      ["Salário bruto", bruto],
+      ["INSS", inss, "neg"],
+      ["Imposto de Renda (IRRF)", ir.imposto, "neg"],
+      ...(pensao ? [["Pensão alimentícia", pensao, "neg"]] : []),
+      ...(outros ? [["Outros descontos", outros, "neg"]] : []),
+      ["Salário líquido", liquido, "total"],
+      ["Base de cálculo do IR", ir.base],
+      ["Dedução usada", ir.usouSimplificado ? "Desconto simplificado" : "Deduções legais"],
+      ["Alíquota efetiva total", ((inss + ir.imposto) / bruto * 100).toFixed(1).replace(".", ",") + "%"]
+    ]);
+  },
+
+  "decimo-terceiro"() {
+    const sal = num("salario"), meses = Math.min(12, Math.max(0, num("meses"))), dep = num("dependentes"), medias = num("medias");
+    if (sal <= 0 || meses <= 0) return alert("Informe o salário e os meses trabalhados.");
+    const total = (sal + medias) / 12 * meses;
+    const p1 = total / 2;
+    const inss = calcINSS(total);
+    const ir = calcIRRF(total, inss, dep);
+    const p2 = total - p1 - inss - ir.imposto;
+    render("resultado", ["13º líquido total", p1 + p2], [
+      ["13º bruto (" + meses + "/12 avos)", total],
+      ["1ª parcela (até 30/11)", p1],
+      ["INSS (descontado na 2ª parcela)", inss, "neg"],
+      ["IRRF (descontado na 2ª parcela)", ir.imposto, "neg"],
+      ["2ª parcela (até 20/12)", p2],
+      ["Total líquido", p1 + p2, "total"]
+    ]);
+  },
+
+  "ferias"() {
+    const sal = num("salario"), dias = Math.min(30, Math.max(1, num("dias") || 30)), dep = num("dependentes"), medias = num("medias");
+    const vender = checked("abono");
+    if (sal <= 0) return alert("Informe o salário.");
+    const diasGozo = vender ? Math.min(dias, 20) : dias;
+    const base = sal + medias;
+    const ferias = base / 30 * diasGozo;
+    const terco = ferias / 3;
+    const abono = vender ? base / 30 * 10 : 0;
+    const abonoTerco = abono / 3;
+    const tributavel = ferias + terco;
+    const inss = calcINSS(tributavel);
+    const ir = calcIRRF(tributavel, inss, dep);
+    const liquido = tributavel + abono + abonoTerco - inss - ir.imposto;
+    render("resultado", ["Férias líquidas", liquido], [
+      ["Férias (" + diasGozo + " dias)", ferias],
+      ["1/3 constitucional", terco],
+      ...(vender ? [["Abono pecuniário (10 dias vendidos)", abono], ["1/3 sobre o abono", abonoTerco]] : []),
+      ["INSS", inss, "neg"],
+      ["IRRF", ir.imposto, "neg"],
+      ["Total líquido", liquido, "total"]
+    ], "O abono pecuniário não tem desconto de INSS nem de IR. As férias são pagas até 2 dias antes do início do descanso.");
+  },
+
+  "rescisao"() {
+    const sal = num("salario"), ini = parseDate(val("admissao")), fim = parseDate(val("saida"));
+    const motivo = val("motivo"), aviso = val("aviso"), vencidas = num("vencidas"), dep = num("dependentes");
+    if (sal <= 0 || !ini || !fim || fim < ini) return alert("Confira o salário e as datas de admissão e saída.");
+    const anos = anosCompletos(ini, fim);
+    const diasAviso = Math.min(90, 30 + 3 * anos);
+    const indenizado = aviso === "indenizado" && (motivo === "sem_justa" || motivo === "acordo");
+    const projFim = indenizado ? addDays(fim, diasAviso) : fim;
+
+    const linhas = [];
+    let bruto = 0, descontos = 0;
+    const add = (rot, v) => { if (v > 0) { linhas.push([rot, v]); bruto += v; } };
+
+    const diasMes = Math.min(30, fim.getUTCDate());
+    const saldo = sal / 30 * diasMes;
+    add("Saldo de salário (" + diasMes + " dias)", saldo);
+
+    let avisoValor = 0;
+    if (indenizado) {
+      avisoValor = sal / 30 * diasAviso * (motivo === "acordo" ? 0.5 : 1);
+      add("Aviso prévio indenizado (" + diasAviso + " dias" + (motivo === "acordo" ? ", metade por acordo" : "") + ")", avisoValor);
+    }
+
+    let decimo = 0;
+    if (motivo !== "justa") {
+      // 13º proporcional: só conta o período do ano da saída a partir da admissão
+      // (se o aviso indenizado passar para o ano seguinte, soma os avos dos dois anos)
+      let a13 = 0;
+      for (let ano = fim.getUTCFullYear(); ano <= projFim.getUTCFullYear(); ano++) {
+        const jan1 = new Date(Date.UTC(ano, 0, 1)), dez31 = new Date(Date.UTC(ano, 11, 31));
+        a13 += avos13(ini > jan1 ? ini : jan1, projFim < dez31 ? projFim : dez31);
+      }
+      decimo = sal / 12 * a13;
+      add("13º salário proporcional (" + a13 + "/12)", decimo);
+
+      const af = avosFerias(ini, projFim);
+      const fp = sal / 12 * af;
+      add("Férias proporcionais (" + af + "/12)", fp);
+      add("1/3 sobre férias proporcionais", fp / 3);
+    }
+    if (vencidas > 0) {
+      add("Férias vencidas (" + vencidas + " período" + (vencidas > 1 ? "s" : "") + ")", sal * vencidas);
+      add("1/3 sobre férias vencidas", sal * vencidas / 3);
+    }
+
+    // Descontos: INSS e IR incidem sobre saldo de salário e 13º (separados). Verbas indenizatórias são isentas.
+    const inssSaldo = calcINSS(saldo);
+    const irSaldo = calcIRRF(saldo, inssSaldo, dep).imposto;
+    const inss13 = calcINSS(decimo);
+    const ir13 = calcIRRF(decimo, inss13, dep).imposto;
+    const neg = (rot, v) => { if (v > 0) { linhas.push([rot, v, "neg"]); descontos += v; } };
+    neg("INSS sobre saldo de salário", inssSaldo);
+    neg("IRRF sobre saldo de salário", irSaldo);
+    neg("INSS sobre 13º", inss13);
+    neg("IRRF sobre 13º", ir13);
+    if (motivo === "pedido" && aviso === "nao_cumprido") neg("Aviso prévio não cumprido", sal);
+
+    const liquido = bruto - descontos;
+    linhas.push(["Total líquido a receber", liquido, "total"]);
+
+    // FGTS
+    let fgts = num("fgts");
+    let estimado = false;
+    if (!fgts) {
+      const meses = Math.max(1, Math.round((fim - ini) / 86400000 / 30.44));
+      fgts = sal * 0.08 * meses;
+      estimado = true;
+    }
+    const multa = motivo === "sem_justa" ? 0.4 : motivo === "acordo" ? 0.2 : 0;
+    const saque = motivo === "sem_justa" ? "100% do saldo" : motivo === "acordo" ? "80% do saldo" : "Não pode sacar";
+    linhas.push(["Saldo do FGTS" + (estimado ? " (estimado)" : ""), fgts]);
+    linhas.push(["Multa do FGTS (" + multa * 100 + "%)", fgts * multa]);
+    linhas.push(["Saque do FGTS", saque]);
+    linhas.push(["Seguro-desemprego", motivo === "sem_justa" ? "Tem direito (se cumprir a carência)" : "Não tem direito"]);
+
+    render("resultado", ["Rescisão líquida", liquido], linhas,
+      "Estimativa para contrato CLT por prazo indeterminado. Médias de horas extras, adicionais e descontos específicos não estão incluídos. Se a 1ª parcela do 13º já foi paga, ela é abatida do valor. Confira o valor final no termo de rescisão (TRCT).");
+  },
+
+  "clt-pj"() {
+    const sal = num("clt"), vr = num("beneficios"), pj = num("pj"), aliq = num("aliquota") / 100, contador = num("contador"), dep = num("dependentes");
+    if (sal <= 0 || pj <= 0) return alert("Informe o salário CLT e o valor mensal PJ.");
+    // CLT anual: 12 salários + 13º + 1/3 de férias + FGTS + benefícios
+    const inss = calcINSS(sal), ir = calcIRRF(sal, inss, dep).imposto;
+    const liqMes = sal - inss - ir;
+    const inss13 = calcINSS(sal), ir13 = calcIRRF(sal, inss13, dep).imposto;
+    const liq13 = sal - inss13 - ir13;
+    const terco = sal / 3, inssF = calcINSS(sal + terco), irF = calcIRRF(sal + terco, inssF, dep).imposto;
+    const extraFerias = (sal + terco - inssF - irF) - liqMes; // ganho extra no mês de férias
+    const fgts = sal * 0.08 * 13.333;
+    const cltAnual = liqMes * 12 + liq13 + extraFerias + fgts + vr * 12;
+
+    // PJ: imposto sobre faturamento + pró-labore de 1 salário mínimo com INSS de 11% + contador
+    const proLaboreInss = TAB.salarioMinimo * 0.11;
+    const pjMes = pj - pj * aliq - proLaboreInss - contador;
+    const pjAnual = pjMes * 12;
+    const equivalente = cltAnual / 12;
+    const diff = pjAnual - cltAnual;
+    render("resultado", [diff >= 0 ? "PJ rende mais por ano" : "CLT rende mais por ano", Math.abs(diff)], [
+      ["CLT: líquido mensal", liqMes],
+      ["CLT: 13º + férias + FGTS + benefícios (ano)", cltAnual - liqMes * 12],
+      ["CLT: total anual", cltAnual, "total"],
+      ["PJ: imposto sobre o faturamento (mês)", pj * aliq, "neg"],
+      ["PJ: INSS do pró-labore (mês)", proLaboreInss, "neg"],
+      ["PJ: contador (mês)", contador, "neg"],
+      ["PJ: líquido mensal", pjMes],
+      ["PJ: total anual", pjAnual, "total"],
+      ["Valor PJ que empata com a CLT", brl((equivalente + proLaboreInss + contador) / (1 - aliq)) + "/mês"]
+    ], "No PJ não há férias remuneradas, 13º, FGTS nem seguro-desemprego. Guarde uma reserva. A alíquota padrão de 6% é a faixa inicial do Simples Nacional (Anexo III); confirme a sua com um contador.");
+  },
+
+  "doacao-imposto-de-renda"() {
+    const imposto = num("imposto"), ja = num("jadoado");
+    if (imposto <= 0) return alert("Informe o imposto devido no ano.");
+    const limite = imposto * 0.06;
+    const disponivel = Math.max(0, limite - ja);
+    const naDeclaracao = Math.min(disponivel, imposto * 0.06);
+    render("resultado", ["Você ainda pode destinar", disponivel], [
+      ["Imposto devido no ano", imposto],
+      ["Limite total (6%)", limite],
+      ...(ja ? [["Doações já feitas", ja, "neg"]] : []),
+      ["Até 31/12: fundos da criança, do idoso e cultura", brl(disponivel)],
+      ["Na declaração: fundos da criança (até 3%)", brl(Math.min(imposto * 0.03, naDeclaracao))],
+      ["Na declaração: fundos da pessoa idosa (até 3%)", brl(Math.min(imposto * 0.03, Math.max(0, naDeclaracao - imposto * 0.03)))],
+      ["Custo extra para você", brl(0)]
+    ], "O benefício vale só para quem faz a declaração no modelo completo. O limite de 6% é a soma de todas as doações incentivadas do ano.");
+  },
+
+  "juros-compostos"() {
+    const inicial = num("inicial"), aporte = num("aporte"), taxa = num("taxa") / 100, periodo = num("periodo");
+    const tipoTaxa = val("tipoTaxa"), tipoPeriodo = val("tipoPeriodo");
+    const meses = Math.round(tipoPeriodo === "anos" ? periodo * 12 : periodo);
+    if (meses <= 0 || (inicial <= 0 && aporte <= 0)) return alert("Informe o valor, o período e a taxa.");
+    const im = tipoTaxa === "ano" ? Math.pow(1 + taxa, 1 / 12) - 1 : taxa;
+    let saldo = inicial, investido = inicial;
+    const anos = [];
+    for (let m = 1; m <= meses; m++) {
+      saldo = saldo * (1 + im) + aporte;
+      investido += aporte;
+      if (m % 12 === 0 || m === meses) anos.push([m, saldo, investido]);
+    }
+    const juros = saldo - investido;
+    render("resultado", ["Valor final", saldo], [
+      ["Total investido", investido],
+      ["Total em juros", juros],
+      ["Taxa mensal equivalente", (im * 100).toFixed(4).replace(".", ",") + "%"],
+      ["Valor final", saldo, "total"]
+    ]);
+    let t = '<table class="year-table"><tr><th>Período</th><th>Investido</th><th>Juros</th><th>Saldo</th></tr>';
+    for (const [m, s, i] of anos) t += `<tr><td>${m % 12 === 0 ? m / 12 + "º ano" : m + " meses"}</td><td>${brl(i)}</td><td>${brl(s - i)}</td><td>${brl(s)}</td></tr>`;
+    document.getElementById("resultado").insertAdjacentHTML("beforeend", t + "</table>");
+  }
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("form[data-calc]");
+  if (!form) return;
+  form.addEventListener("submit", e => { e.preventDefault(); CALC[form.dataset.calc](); });
+  const motivo = document.getElementById("motivo");
+  if (motivo) {
+    const sync = () => {
+      const aviso = document.getElementById("aviso");
+      const pedido = motivo.value === "pedido";
+      aviso.querySelectorAll("option").forEach(o => { o.hidden = o.dataset.pedido === "1" ? !pedido : (o.dataset.pedido === "0" ? pedido : false); });
+      if (aviso.selectedOptions[0].hidden) aviso.value = pedido ? "cumprido" : "indenizado";
+      aviso.disabled = motivo.value === "justa";
+    };
+    motivo.addEventListener("change", sync); sync();
+  }
+});

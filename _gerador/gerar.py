@@ -2,6 +2,10 @@ import json, os, sys, html
 OUT = sys.argv[1]
 SITE = "https://tranx.com.br"
 BRAND = 'TRAN<span>X</span>'
+# Versão dos arquivos CSS/JS: muda sozinha quando eles mudam, para o navegador não usar a cópia antiga.
+import hashlib as _h, pathlib as _p
+_RAIZ = _p.Path(__file__).resolve().parent.parent
+VERSAO = _h.md5(b''.join((_RAIZ / f).read_bytes() for f in ('assets/style.css', 'assets/calc.js'))).hexdigest()[:8]
 
 CALCS = [
   ("salario-liquido", "💰", "Salário líquido", "Descubra quanto cai na conta depois do INSS e do Imposto de Renda."),
@@ -33,7 +37,7 @@ def head(title, desc, path, extra=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v={VERSAO}">
 <!-- Google tag -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJLFRST7"></script>
 <script>
@@ -62,10 +66,10 @@ FOOT = """<footer class="site"><div class="container">
 <div>© 2026 Tranx · Tecnologia, IA e impacto social.</div>
 <div><a href="/calculadoras/">Calculadoras</a><a href="/osc/">Tranx Social</a><a href="/sobre/">Sobre e contato</a><a href="/privacidade/">Privacidade</a></div>
 </div></footer>
-<script src="/assets/calc.js"></script>
+<script src="/assets/calc.js?v={VERSAO}"></script>
 </body>
 </html>
-"""
+""".replace("{VERSAO}", VERSAO)
 
 def ld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + "</script>"

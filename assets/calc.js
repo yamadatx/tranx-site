@@ -24,7 +24,7 @@ const TAB = {
 };
 
 /* Endereço do assistente de IA (Cloudflare Worker). Vazio = assistente desligado. */
-const IA_URL = "";
+const IA_URL = "https://tranx-ia.yamadatx.workers.dev";
 
 async function perguntarIA(tipo, texto) {
   const r = await fetch(IA_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, texto }) });

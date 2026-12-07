@@ -124,3 +124,13 @@ footer.site a:hover{color:var(--cyan)}
 .ia-resposta{margin-top:18px;background:linear-gradient(135deg,#f0fbf9,#f0f5ff);border:1px solid #d6ece8;border-radius:var(--radius-sm);padding:16px 18px;font-size:15px;white-space:pre-line}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Lista de OSCs da doação do IR */
+.osc-lista select{margin:6px 0 14px;padding:8px 12px;border-radius:10px;border:1px solid var(--border);font:inherit}
+.osc-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.osc-card{border:1px solid var(--border);border-radius:14px;padding:16px;background:#fff}
+.osc-card h3{margin:0 0 4px;font-size:17px}
+.osc-card p{margin:4px 0;font-size:14px}
+.osc-meta{color:var(--muted);font-weight:600}
+.osc-vazio{color:var(--muted);font-style:italic}
+textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);font:inherit;resize:vertical}

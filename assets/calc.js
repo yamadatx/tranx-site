@@ -398,6 +398,40 @@ const CALC = {
     ], "Previsão do projeto de orçamento de 2027. O valor oficial sai por decreto no fim de 2026.");
   },
 
+  dividendos() {
+    const div = num("div"), meses = Math.min(12, Math.max(1, Math.round(num("meses")) || 12)), outros = num("outros"), irpago = num("irpago");
+    if (div <= 0) return alert("Informe o valor dos dividendos por mês.");
+    const retMes = div > 50000 ? div * 0.1 : 0, retAno = retMes * meses;
+    const renda = div * meses + outros;
+    const aliq = renda >= 1200000 ? 0.10 : renda > 600000 ? (renda / 60000 - 10) / 100 : 0;
+    const minimo = Math.max(0, renda * aliq - irpago);
+    const saldo = minimo - retAno;
+    render("resultado", ["Imposto mínimo do ano (além do IR já pago)", minimo], [
+      ["Retenção na fonte por mês", retMes],
+      ["Retenção no ano", retAno],
+      ["Renda total no ano", renda],
+      ["Alíquota mínima", (aliq * 100).toFixed(2).replace(".", ",") + "%"],
+      ["Imposto mínimo devido (já descontado o IR pago)", minimo],
+      [saldo >= 0 ? "A pagar na declaração de 2027" : "A compensar ou restituir na declaração", Math.abs(saldo), "total"]
+    ], (renda <= 600000 ? "Com renda de até R$ 600 mil no ano não há imposto mínimo. " : "") + "Não considera o redutor para empresas que já pagam IRPJ e CSLL perto de 34%, nem dividendos de lucros até 2025 aprovados até 31/12/2025. Confirme com seu contador.");
+  },
+
+  "trabalho-voluntario"() {
+    let horas = 0, mensal = 0;
+    for (const n of [1, 2, 3]) { const h = num("h" + n), v = num("v" + n); if (h > 0 && v > 0) { horas += h; mensal += h * v; } }
+    if (!mensal) return alert("Informe as horas e o valor da hora de pelo menos uma atividade.");
+    const enc = num("encargos") / 100, meses = Math.min(12, Math.max(1, Math.round(num("meses")) || 12));
+    const comEnc = mensal * (1 + enc), periodo = comEnc * meses;
+    render("resultado", ["Valor do trabalho voluntário no período", periodo], [
+      ["Horas voluntárias por mês", String(horas)],
+      ["Valor por mês", mensal],
+      ...(enc ? [["Encargos (" + String(num("encargos")).replace(".", ",") + "%)", comEnc - mensal]] : []),
+      ["Meses", String(meses)],
+      ["Débito: despesa com trabalho voluntário", periodo],
+      ["Crédito: receita de trabalho voluntário", periodo, "total"]
+    ], "Registre mês a mês, pelo regime de competência, com o controle de horas e o termo de adesão de cada voluntário.");
+  },
+
   "juros-compostos"() {
     const inicial = num("inicial"), aporte = num("aporte"), taxa = num("taxa") / 100, periodo = num("periodo");
     const tipoTaxa = val("tipoTaxa"), tipoPeriodo = val("tipoPeriodo");

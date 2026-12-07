@@ -15,6 +15,10 @@ CALCS = [
   ("clt-x-pj", "⚖️", "CLT x PJ", "Compare o que rende mais: carteira assinada ou contrato como PJ."),
   ("juros-compostos", "📈", "Juros compostos", "Simule seus investimentos com aportes mensais ao longo do tempo."),
   ("doacao-imposto-de-renda", "🤝", "Doação do Imposto de Renda", "Veja quanto do seu IR você pode destinar a projetos sociais sem pagar nada a mais."),
+  ("seguro-desemprego", "🛟", "Seguro-desemprego", "Descubra o valor da parcela e quantas parcelas você vai receber em 2026."),
+  ("fgts", "🏦", "FGTS e saque-aniversário", "Estime seu saldo do FGTS, a multa de 40% e quanto sacar no aniversário."),
+  ("ipva", "🚗", "IPVA 2027", "Calcule o IPVA do seu carro pelo valor da tabela Fipe, à vista ou parcelado."),
+  ("salario-minimo-2027", "📅", "Salário mínimo 2027", "Veja o novo salário mínimo previsto e o que muda no INSS, no MEI e nos benefícios."),
 ]
 
 SALARIOS = [1621, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 3800, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 9000, 10000, 12000, 15000]
@@ -326,6 +330,123 @@ calc_page("doacao-imposto-de-renda",
    ("Qual o prazo para doar?", "Para doações aos fundos e à cultura, até 31 de dezembro do ano. Na própria declaração, até o fim do prazo de entrega, com até 3% para crianças e 3% para idosos."),
    ("Posso doar para uma OSC específica?", "Pode, se ela tiver um projeto aprovado pelo conselho de direitos do fundo. Nesse caso, a doação é feita ao fundo, indicando o projeto.")])
 
+
+# ---------------- Seguro-desemprego ----------------
+calc_page("seguro-desemprego",
+  "Calculadora de Seguro-Desemprego 2026 – valor e número de parcelas",
+  "Calculadora de seguro-desemprego",
+  "Calcule o seguro-desemprego em 2026: valor da parcela pela tabela oficial, quantas parcelas você recebe e o total. Mínimo de R$ 1.621 e teto de R$ 2.518,65.",
+  "Informe seus últimos salários e o tempo de trabalho para ver o valor de cada parcela do seguro-desemprego e quantas parcelas você vai receber.",
+  f("sal1", "Último salário bruto (R$)", "Ex.: 2.800,00") +
+  '<div class="row2">' + f("sal2", "Penúltimo salário (R$)", "Opcional") + f("sal3", "Antepenúltimo salário (R$)", "Opcional") + "</div>" +
+  f("meses", "Meses trabalhados com carteira", "Ex.: 18", "Nos últimos 36 meses, somando todos os empregos.", "number", 'min="0" step="1"') +
+  sel("pedido", "Esta é a sua", [("1", "1ª solicitação", " selected"), ("2", "2ª solicitação", ""), ("3", "3ª solicitação ou mais", "")]),
+  """<h2>Como é calculado o seguro-desemprego</h2>
+<p>O valor da parcela parte da média dos salários dos 3 meses anteriores à demissão. Sobre essa média aplica-se a tabela do Ministério do Trabalho, reajustada todo mês de janeiro.</p>
+<h3>Tabela do seguro-desemprego 2026</h3>
+<table><tr><th>Média salarial</th><th>Valor da parcela</th></tr>
+<tr><td>Até R$ 2.222,17</td><td>Média × 0,8</td></tr>
+<tr><td>De R$ 2.222,18 a R$ 3.703,99</td><td>R$ 1.777,74 + 50% do que passar de R$ 2.222,17</td></tr>
+<tr><td>Acima de R$ 3.703,99</td><td>R$ 2.518,65 (teto)</td></tr></table>
+<p>Nenhuma parcela pode ser menor que o salário mínimo, de R$ 1.621 em 2026. A tabela vale desde 11 de janeiro de 2026 e deve ser reajustada de novo em janeiro de 2027.</p>
+<h3>Quantas parcelas você recebe</h3>
+<table><tr><th>Solicitação</th><th>Carência mínima</th><th>3 parcelas</th><th>4 parcelas</th><th>5 parcelas</th></tr>
+<tr><td>1ª</td><td>12 meses nos últimos 18</td><td>–</td><td>12 a 23 meses</td><td>24 meses ou mais</td></tr>
+<tr><td>2ª</td><td>9 meses nos últimos 12</td><td>9 a 11 meses</td><td>12 a 23 meses</td><td>24 meses ou mais</td></tr>
+<tr><td>3ª em diante</td><td>6 meses seguidos antes da demissão</td><td>6 a 11 meses</td><td>12 a 23 meses</td><td>24 meses ou mais</td></tr></table>
+<p>O número de parcelas conta os meses trabalhados nos últimos 36 meses. A calculadora não confere a carência dentro de 18 ou 12 meses: se você ficou muito tempo sem trabalhar, confira as datas.</p>
+<h3>Como pedir</h3>
+<p>O pedido é feito pela Carteira de Trabalho Digital ou pelo portal gov.br, de 7 a 120 dias depois da demissão. O primeiro pagamento sai cerca de 30 dias depois do pedido.</p>""",
+  [("Quem tem direito ao seguro-desemprego?", "Quem foi demitido sem justa causa, cumpre a carência de meses trabalhados e não tem outra renda própria suficiente, como aposentadoria. Pedido de demissão, acordo e justa causa não dão direito."),
+   ("Qual o valor máximo do seguro-desemprego em 2026?", "O teto é de R$ 2.518,65 por parcela, para quem tinha média salarial acima de R$ 3.703,99."),
+   ("Qual o valor mínimo do seguro-desemprego?", "Nenhuma parcela pode ser menor que o salário mínimo: R$ 1.621 em 2026."),
+   ("Qual o prazo para pedir o seguro-desemprego?", "De 7 a 120 dias corridos depois da data da demissão, pela Carteira de Trabalho Digital ou pelo gov.br.")])
+
+# ---------------- FGTS ----------------
+calc_page("fgts",
+  "Calculadora de FGTS 2026 – saldo, multa de 40% e saque-aniversário",
+  "Calculadora de FGTS e saque-aniversário",
+  "Estime seu saldo do FGTS pelo salário e tempo de empresa, a multa de 40% na demissão e quanto você pode sacar no saque-aniversário em 2026.",
+  "Estime quanto você tem no FGTS, quanto receberia de multa se fosse demitido e quanto pode sacar todo ano no saque-aniversário.",
+  f("salario", "Salário bruto (R$)", "Ex.: 3.000,00") +
+  f("meses", "Tempo de empresa (meses)", "Ex.: 36", "", "number", 'min="1" step="1"') +
+  f("saldo", "Saldo atual do FGTS (R$)", "Opcional", "Veja no app FGTS. Se deixar em branco, estimamos pelos depósitos."),
+  """<h2>Como funciona o FGTS</h2>
+<p>Todo mês a empresa deposita 8% do seu salário bruto em uma conta do FGTS na Caixa, sem desconto no seu salário. Também há depósito sobre o 13º e sobre as férias com 1/3. O saldo rende 3% ao ano mais a TR, além da distribuição de parte do lucro do fundo.</p>
+<h3>Quando dá para sacar</h3>
+<ul><li><b>Demissão sem justa causa</b>: saque de todo o saldo mais a multa de 40% paga pela empresa (para quem está no saque-rescisão).</li>
+<li><b>Acordo</b>: saque de 80% do saldo e multa de 20%.</li>
+<li><b>Saque-aniversário</b>: uma parte do saldo todo ano, no mês do aniversário.</li>
+<li>Outros casos: compra da casa própria, aposentadoria, doenças graves e calamidades.</li></ul>
+<h3>Tabela do saque-aniversário</h3>
+<table><tr><th>Saldo</th><th>Percentual</th><th>Parcela adicional</th></tr>
+<tr><td>Até R$ 500</td><td>50%</td><td>–</td></tr>
+<tr><td>R$ 500,01 a R$ 1.000</td><td>40%</td><td>R$ 50</td></tr>
+<tr><td>R$ 1.000,01 a R$ 5.000</td><td>30%</td><td>R$ 150</td></tr>
+<tr><td>R$ 5.000,01 a R$ 10.000</td><td>20%</td><td>R$ 650</td></tr>
+<tr><td>R$ 10.000,01 a R$ 15.000</td><td>15%</td><td>R$ 1.150</td></tr>
+<tr><td>R$ 15.000,01 a R$ 20.000</td><td>10%</td><td>R$ 1.900</td></tr>
+<tr><td>Acima de R$ 20.000</td><td>5%</td><td>R$ 2.900</td></tr></table>
+<h3>Atenção antes de aderir ao saque-aniversário</h3>
+<p>Quem adere e é demitido recebe só a multa de 40%: o saldo fica preso na conta. Para voltar ao saque-rescisão é preciso pedir e esperar 25 meses.</p>""",
+  [("Quanto a empresa deposita de FGTS?", "8% do salário bruto todo mês, mais 8% sobre o 13º e sobre as férias com 1/3. Para jovem aprendiz, o depósito é de 2%."),
+   ("Como é calculada a multa de 40% do FGTS?", "A multa é de 40% sobre tudo o que a empresa depositou durante o contrato, com a correção. Ela é depositada na sua conta do FGTS na rescisão."),
+   ("Vale a pena aderir ao saque-aniversário?", "Só se você precisa do dinheiro todo ano e tem emprego estável. Se for demitido, não saca o saldo, só a multa."),
+   ("Quanto rende o FGTS?", "3% ao ano mais a TR, além da distribuição de parte do lucro do fundo, que é anunciada todo ano. A calculadora usa só os 3% ao ano.")])
+
+# ---------------- IPVA ----------------
+calc_page("ipva",
+  "Calculadora de IPVA 2027 – valor pela tabela Fipe, à vista ou parcelado",
+  "Calculadora de IPVA 2027",
+  "Calcule o IPVA 2027 do seu carro pelo valor da tabela Fipe e pela alíquota do seu estado. Veja o valor à vista com desconto e o valor de cada parcela.",
+  "Informe o valor do carro na tabela Fipe e o seu estado para estimar o IPVA 2027, à vista com desconto ou parcelado.",
+  f("valor", "Valor do veículo na tabela Fipe (R$)", "Ex.: 65.000,00", "O estado usa o valor venal, que costuma seguir a Fipe de setembro a novembro.") +
+  sel("uf", "Estado", [("4", "São Paulo (4%)", " selected"), ("4", "Minas Gerais (4%)", ""), ("4", "Rio de Janeiro (4%, gasolina ou flex)", ""), ("3", "Rio Grande do Sul (3%)", ""), ("2", "Santa Catarina (2%)", ""), ("2", "Espírito Santo (2%)", ""), ("1.9", "Paraná (1,9%)", ""), ("0", "Outro estado (informe a alíquota)", "")], "Alíquotas de carros de passeio vigentes em 2026.") +
+  f("aliquota", "Alíquota (%)", "Opcional", "Preencha se o seu estado não está na lista ou se a alíquota mudou.") +
+  '<div class="row2">' + f("desconto", "Desconto à vista (%)", "Ex.: 3", "Veja no site da Sefaz.") + f("parcelas", "Número de parcelas", "Ex.: 5", "", "number", 'min="1" max="12" step="1"') + "</div>",
+  """<h2>Como é calculado o IPVA</h2>
+<p>O IPVA é um imposto estadual. A conta é simples: valor venal do veículo × alíquota do estado. O valor venal é definido pela Secretaria da Fazenda, em geral com base na tabela Fipe.</p>
+<h3>Alíquotas para carros de passeio</h3>
+<table><tr><th>Estado</th><th>Alíquota em 2026</th></tr>
+<tr><td>São Paulo</td><td>4%</td></tr><tr><td>Minas Gerais</td><td>4%</td></tr><tr><td>Rio de Janeiro</td><td>4% (gasolina ou flex)</td></tr>
+<tr><td>Rio Grande do Sul</td><td>3%</td></tr><tr><td>Santa Catarina</td><td>2%</td></tr><tr><td>Espírito Santo</td><td>2%</td></tr><tr><td>Paraná</td><td>1,9%</td></tr></table>
+<p>Outros estados têm alíquotas entre 1% e 3,75%, que podem variar com o combustível, a potência ou o valor do carro. Confirme a alíquota de 2027 no site da Secretaria da Fazenda do seu estado.</p>
+<h3>À vista ou parcelado</h3>
+<p>Os estados costumam dar desconto para quem paga em cota única em janeiro, e alguns dão desconto extra a bons motoristas. O parcelamento é feito em geral em 3 a 5 vezes, sem juros, a partir de janeiro.</p>
+<h3>Isenções</h3>
+<p>Carros antigos (em muitos estados, com mais de 20 anos), veículos de pessoas com deficiência e táxis podem ser isentos. As regras variam por estado.</p>""",
+  [("Quando o IPVA 2027 começa a ser pago?", "Na maioria dos estados, a partir de janeiro de 2027, com a cota única ou a primeira parcela. As datas dependem do final da placa."),
+   ("Por que o IPVA de 2027 pode ser menor?", "Porque o valor venal acompanha a tabela Fipe, e a maioria dos carros usados perde valor de um ano para o outro."),
+   ("O IPVA de carro elétrico é cobrado?", "Depende do estado. Alguns isentam ou reduzem a alíquota de elétricos e híbridos, outros cobram como qualquer carro."),
+   ("O que acontece se eu não pagar o IPVA?", "Há multa e juros, o licenciamento fica bloqueado e o carro pode ser apreendido numa fiscalização.")])
+
+# ---------------- Salário mínimo 2027 ----------------
+calc_page("salario-minimo-2027",
+  "Salário mínimo 2027: R$ 1.741 previsto – veja o que muda",
+  "Salário mínimo 2027",
+  "O salário mínimo previsto para 2027 é de R$ 1.741, alta de R$ 120. Veja quanto vale o seu salário em mínimos e o que muda no INSS, no MEI e no seguro-desemprego.",
+  "O orçamento de 2027 prevê salário mínimo de R$ 1.741, R$ 120 a mais que os R$ 1.621 de 2026. Veja quanto isso muda para você.",
+  f("qtd", "Quantos salários mínimos você recebe", "1", "Ex.: 1, 1,5 ou 2.", "text", 'value="1"'),
+  """<h2>Quanto será o salário mínimo em 2027</h2>
+<p>O projeto de Lei Orçamentária de 2027, enviado ao Congresso em 31 de agosto de 2026, prevê salário mínimo de <b>R$ 1.741</b>. É um aumento de R$ 120, cerca de 7,4% sobre os R$ 1.621 de 2026.</p>
+<p>O valor ainda é uma previsão. O número final é fixado por decreto no fim do ano e depende da inflação (INPC) medida até novembro. Quando sair o valor oficial, esta página será atualizada.</p>
+<h3>O que muda com o novo mínimo</h3>
+<table><tr><th>Item</th><th>2026</th><th>2027 (previsto)</th></tr>
+<tr><td>Salário mínimo</td><td>R$ 1.621,00</td><td>R$ 1.741,00</td></tr>
+<tr><td>Aposentadoria e pensão mínima do INSS</td><td>R$ 1.621,00</td><td>R$ 1.741,00</td></tr>
+<tr><td>BPC/Loas</td><td>R$ 1.621,00</td><td>R$ 1.741,00</td></tr>
+<tr><td>Parcela mínima do seguro-desemprego</td><td>R$ 1.621,00</td><td>R$ 1.741,00</td></tr>
+<tr><td>DAS do MEI (5% do mínimo, sem ICMS/ISS)</td><td>R$ 81,05</td><td>R$ 87,05</td></tr>
+<tr><td>INSS do autônomo, plano simplificado (11%)</td><td>R$ 178,31</td><td>R$ 191,51</td></tr>
+<tr><td>INSS do autônomo, plano normal (20% do mínimo)</td><td>R$ 324,20</td><td>R$ 348,20</td></tr></table>
+<p>O abono salarial do PIS/Pasep também acompanha o salário mínimo: quem tem direito ao valor integral recebe um salário mínimo do ano do pagamento.</p>
+<h3>Como o reajuste é calculado</h3>
+<p>A regra soma a inflação do ano anterior (INPC) ao crescimento do PIB de dois anos antes, com o ganho real limitado pelo arcabouço fiscal a 2,5%.</p>""",
+  [("Qual será o salário mínimo em 2027?", "A previsão do governo é de R$ 1.741, segundo o projeto de orçamento de 2027. O valor oficial sai por decreto no fim de 2026."),
+   ("Quando o novo salário mínimo começa a valer?", "Em 1º de janeiro de 2027. Quem recebe por mês vê o novo valor no salário de janeiro, pago no começo de fevereiro."),
+   ("Quanto vai ficar o DAS do MEI em 2027?", "Com o mínimo de R$ 1.741, a contribuição ao INSS do MEI passa para R$ 87,05, mais R$ 1 de ICMS ou R$ 5 de ISS, conforme a atividade."),
+   ("A aposentadoria acima do mínimo também sobe R$ 120?", "Não. Benefícios acima do mínimo são corrigidos só pela inflação (INPC) do ano anterior.")])
+
 # ---------------- Guias Tranx Social ----------------
 GUIAS = [
   ("regularizacao", "🗂️", "Regularização da OSC", "Documentos, certidões e cadastros que toda organização precisa manter em dia."),
@@ -576,7 +697,7 @@ f"""<main class="container">
 # Este gerador não a sobrescreve.
 
 # Redirecionamentos dos endereços antigos (antes de /calculadoras/)
-for s_, *_ in CALCS:
+for s_, *_ in CALCS[:7]:  # só os endereços antigos
     novo = f"/calculadoras/{s_}/"
     d = os.path.join(OUT, s_)
     os.makedirs(d, exist_ok=True)

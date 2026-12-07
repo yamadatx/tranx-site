@@ -19,6 +19,8 @@ CALCS = [
   ("fgts", "🏦", "FGTS e saque-aniversário", "Estime seu saldo do FGTS, a multa de 40% e quanto sacar no aniversário."),
   ("ipva", "🚗", "IPVA 2027", "Calcule o IPVA do seu carro pelo valor da tabela Fipe, à vista ou parcelado."),
   ("salario-minimo-2027", "📅", "Salário mínimo 2027", "Veja o novo salário mínimo previsto e o que muda no INSS, no MEI e nos benefícios."),
+  ("dividendos", "💼", "Imposto sobre dividendos", "Calcule a retenção de 10% e o imposto mínimo sobre altas rendas da Lei 15.270."),
+  ("trabalho-voluntario", "🙌", "Trabalho voluntário (OSC)", "Calcule o valor justo do trabalho voluntário para a contabilidade da sua OSC."),
 ]
 
 SALARIOS = [1621, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 3800, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 9000, 10000, 12000, 15000]
@@ -447,6 +449,67 @@ calc_page("salario-minimo-2027",
    ("Quanto vai ficar o DAS do MEI em 2027?", "Com o mínimo de R$ 1.741, a contribuição ao INSS do MEI passa para R$ 87,05, mais R$ 1 de ICMS ou R$ 5 de ISS, conforme a atividade."),
    ("A aposentadoria acima do mínimo também sobe R$ 120?", "Não. Benefícios acima do mínimo são corrigidos só pela inflação (INPC) do ano anterior.")])
 
+
+# ---------------- Dividendos ----------------
+calc_page("dividendos",
+  "Calculadora de Imposto sobre Dividendos 2026 – retenção de 10% e imposto mínimo",
+  "Calculadora de imposto sobre dividendos",
+  "Calcule o IR sobre lucros e dividendos pela Lei 15.270/2025: retenção de 10% acima de R$ 50 mil por mês e imposto mínimo de até 10% para quem recebe mais de R$ 600 mil por ano.",
+  "Veja quanto é retido na fonte sobre seus dividendos e quanto de imposto mínimo você pode ter de pagar na declaração de 2027, pelas regras da Lei 15.270/2025.",
+  f("div", "Dividendos por mês da mesma empresa (R$)", "Ex.: 80.000,00") +
+  f("meses", "Meses do ano com esse valor", "12", "", "number", 'min="1" max="12" step="1" value="12"') +
+  f("outros", "Outros rendimentos no ano (R$)", "0,00", "Salário, pró-labore, aluguéis, juros de aplicações tributadas etc. Ficam de fora poupança, LCI, LCA e ganho de capital.") +
+  f("irpago", "IR já pago sobre esses outros rendimentos (R$)", "0,00", "IR retido no salário e imposto da declaração sobre esses rendimentos."),
+  """<h2>O que mudou com a Lei 15.270/2025</h2>
+<p>A mesma lei que isentou do IR quem ganha até R$ 5 mil por mês passou a tributar parte dos lucros e dividendos, que eram isentos desde 1996. São duas regras, que valem desde janeiro de 2026.</p>
+<h3>1. Retenção de 10% na fonte</h3>
+<p>Quando uma mesma empresa paga a uma mesma pessoa física mais de R$ 50.000 em dividendos no mês, ela retém 10% sobre o total pago no mês, e não só sobre o que passar de R$ 50 mil. Abaixo desse valor não há retenção.</p>
+<h3>2. Imposto mínimo sobre altas rendas</h3>
+<p>Quem recebe mais de R$ 600.000 no ano, somando quase todos os rendimentos (inclusive os isentos e os dividendos), passa a ter uma alíquota mínima de imposto:</p>
+<table><tr><th>Renda no ano</th><th>Alíquota mínima</th></tr>
+<tr><td>Até R$ 600 mil</td><td>Não se aplica</td></tr>
+<tr><td>De R$ 600 mil a R$ 1,2 milhão</td><td>Renda ÷ 60.000 − 10 (de 0% a 10%)</td></tr>
+<tr><td>R$ 1,2 milhão ou mais</td><td>10%</td></tr></table>
+<p>Do imposto mínimo se descontam o IR já pago na declaração, o retido na fonte e a retenção de 10% sobre os dividendos. Só a diferença é paga, na declaração de 2027 (ano-base 2026).</p>
+<h3>O que fica de fora</h3>
+<p>Não entram na conta do imposto mínimo, entre outros: poupança, LCI, LCA, CRI, CRA, fundos imobiliários com 100 cotistas ou mais, ganho de capital, heranças e doações. Dividendos de lucros apurados até 2025, com distribuição aprovada até 31/12/2025, também ficam fora, se pagos nos termos aprovados.</p>
+<h3>O redutor</h3>
+<p>Se a empresa já pagou muito IRPJ e CSLL, a lei prevê um redutor para que a soma da tributação da empresa e do sócio não passe de 34% (40% ou 45% para bancos e seguradoras). A calculadora não aplica o redutor: para empresas do lucro real que pagam perto de 34%, o imposto mínimo real pode ser bem menor ou zero. Confirme com seu contador.</p>""",
+  [("Dividendos ainda são isentos em 2026?", "Até R$ 50 mil por mês de uma mesma empresa não há retenção. Mas os dividendos entram na soma da renda anual, e quem passa de R$ 600 mil no ano pode pagar o imposto mínimo na declaração."),
+   ("A retenção de 10% é sobre o que passar de R$ 50 mil?", "Não. Se o total do mês passar de R$ 50 mil, os 10% incidem sobre todo o valor pago no mês pela mesma empresa."),
+   ("A retenção de 10% é definitiva?", "Não. Ela é descontada do imposto mínimo na declaração anual. Se o imposto mínimo for menor que o retido, a diferença pode ser compensada ou restituída."),
+   ("Quando começa a cobrança do imposto mínimo?", "Sobre os rendimentos de 2026, na declaração entregue em 2027.")])
+
+# ---------------- Trabalho voluntário (OSC) ----------------
+_ativ = lambda n, ex_h, ex_v: '<div class="row2">' + f(f"h{n}", f"Atividade {n}: horas por mês", ex_h, "Somando todos os voluntários dessa atividade." if n == 1 else "") + f(f"v{n}", f"Atividade {n}: valor da hora (R$)", ex_v, "Quanto a OSC pagaria no mercado." if n == 1 else "") + "</div>"
+calc_page("trabalho-voluntario",
+  "Calculadora do Trabalho Voluntário para OSCs – valor justo (ITG 2002)",
+  "Calculadora do trabalho voluntário",
+  "Calcule o valor justo do trabalho voluntário da sua OSC para registrar na contabilidade, como exige a ITG 2002 (R1): horas, valor de mercado, encargos e lançamento contábil.",
+  "Informe as horas doadas pelos voluntários e o valor de mercado de cada atividade para chegar ao valor que a OSC deve registrar na contabilidade.",
+  _ativ(1, "Ex.: 40", "Ex.: 25,00") + _ativ(2, "Opcional", "Opcional") + _ativ(3, "Opcional", "Opcional") +
+  '<div class="row2">' + f("encargos", "Encargos sobre o valor (%)", "0", "Opcional. Use se o valor da hora for o salário de um empregado CLT.") + f("meses", "Meses no período", "12", "", "number", 'min="1" max="12" step="1" value="12"') + "</div>",
+  """<h2>Por que registrar o trabalho voluntário</h2>
+<p>A norma contábil das entidades sem fins lucrativos, a ITG 2002 (R1) do Conselho Federal de Contabilidade, determina que o trabalho voluntário seja reconhecido pelo valor justo do serviço, como se a OSC tivesse pago por ele. A regra vale também para diretores e conselheiros voluntários no exercício das suas funções.</p>
+<p>Registrar esse valor mostra o tamanho real do trabalho da organização, valoriza os voluntários e fortalece a OSC na prestação de contas, em editais e diante de financiadores, que muitas vezes pedem contrapartida.</p>
+<h3>Como achar o valor justo</h3>
+<ul><li><b>Pelo valor de mercado</b>: quanto a OSC pagaria a um profissional autônomo pela mesma atividade (por exemplo, a hora de um contador, professor ou psicólogo).</li>
+<li><b>Pelo salário</b>: salário de mercado da função ÷ 220 horas. Nesse caso, pode-se somar os encargos que a OSC teria (13º, férias com 1/3, FGTS e, se não tiver imunidade, INSS patronal).</li></ul>
+<p>Use fontes que possam ser comprovadas, como tabelas de conselhos profissionais, pesquisas salariais ou orçamentos, e guarde-as junto com o controle de horas.</p>
+<h3>Como contabilizar</h3>
+<table><tr><th>Lançamento</th><th>Conta</th></tr>
+<tr><td>Débito</td><td>Despesa com trabalho voluntário (por atividade ou projeto)</td></tr>
+<tr><td>Crédito</td><td>Receita de trabalho voluntário</td></tr></table>
+<p>A receita e a despesa têm o mesmo valor, então o resultado da OSC não muda, mas o volume de atividades aparece na demonstração do resultado. É boa prática explicar nas notas explicativas o critério usado para calcular o valor.</p>
+<h3>Documentos que sustentam o registro</h3>
+<ul><li>Termo de adesão de cada voluntário, como pede a Lei 9.608/1998.</li>
+<li>Controle mensal de horas por voluntário e atividade, assinado.</li>
+<li>Fonte do valor da hora usada no cálculo.</li></ul>""",
+  [("A OSC é obrigada a contabilizar o trabalho voluntário?", "Sim. A ITG 2002 (R1) determina o reconhecimento do trabalho voluntário pelo valor justo, inclusive o de membros da diretoria e dos conselhos no exercício das funções."),
+   ("O registro do trabalho voluntário gera imposto ou vínculo?", "Não. É um registro contábil, sem pagamento. O vínculo empregatício é afastado pelo termo de adesão previsto na Lei 9.608/1998."),
+   ("Como provar as horas dos voluntários?", "Com um controle mensal de horas por pessoa e atividade, assinado pelo voluntário e pelo responsável da OSC, guardado junto com o termo de adesão."),
+   ("O valor do trabalho voluntário pode servir de contrapartida em editais?", "Muitos editais aceitam contrapartida em bens e serviços, incluindo trabalho voluntário. Confira as regras de cada edital e use o valor calculado com documentação.")])
+
 # ---------------- Guias Tranx Social ----------------
 GUIAS = [
   ("regularizacao", "🗂️", "Regularização da OSC", "Documentos, certidões e cadastros que toda organização precisa manter em dia."),
@@ -652,6 +715,9 @@ write("/osc/", head("Tranx Social – Guias e informações para OSCs",
 <h2 style="font-size:22px;margin:8px 0 4px">Guias práticos</h2>
 <p style="color:var(--muted);margin-bottom:8px">Orientações gratuitas para resolver os desafios mais comuns das OSCs.</p>
 <div class="grid">""" + "".join(f'<a class="card" href="/osc/guias/{s_}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s_, i, n, d in GUIAS) + """</div>
+<h2 style="font-size:22px;margin:24px 0 4px">Ferramentas</h2>
+<div class="grid"><a class="card" href="/calculadoras/trabalho-voluntario/"><div class="icon">🙌</div><h3>Calculadora do trabalho voluntário</h3><p>Calcule o valor justo das horas voluntárias para registrar na contabilidade, como pede a ITG 2002.</p></a>
+<a class="card" href="/calculadoras/doacao-imposto-de-renda/"><div class="icon">🤝</div><h3>Doação do Imposto de Renda</h3><p>Mostre aos apoiadores quanto do IR eles podem destinar à sua OSC sem custo extra.</p></a></div>
 <article class="content">
 <h2>Checklist rápido: sua OSC está pronta para captar recursos?</h2>
 <ul>

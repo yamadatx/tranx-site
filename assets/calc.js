@@ -5,6 +5,8 @@
 const TAB = {
   ano: 2026,
   salarioMinimo: 1621.00,
+  salarioMinimo2027: 1741.00, // previsto no PLOA 2027 (31/08/2026)
+  seguro: { faixa1: 2222.17, faixa2: 3703.99, fixo2: 1777.74, teto: 2518.65 }, // vigente desde 11/01/2026
   inss: [ // [limite superior da faixa, alíquota]
     [1621.00, 0.075],
     [2902.84, 0.09],
@@ -331,6 +333,69 @@ const CALC = {
       ["Na declaração: fundos da pessoa idosa (até 3%)", brl(Math.min(imposto * 0.03, Math.max(0, naDeclaracao - imposto * 0.03)))],
       ["Custo extra para você", brl(0)]
     ], "O benefício vale só para quem faz a declaração no modelo completo. O limite de 6% é a soma de todas as doações incentivadas do ano.");
+  },
+
+  "seguro-desemprego"() {
+    const sals = [num("sal1"), num("sal2"), num("sal3")].filter(v => v > 0);
+    const meses = num("meses"), pedido = Number(val("pedido"));
+    if (!sals.length || meses <= 0) return alert("Informe o último salário e os meses trabalhados.");
+    const media = sals.reduce((a, b) => a + b, 0) / sals.length, S = TAB.seguro;
+    let parcela = media <= S.faixa1 ? media * 0.8 : media <= S.faixa2 ? S.fixo2 + (media - S.faixa1) * 0.5 : S.teto;
+    parcela = Math.round(Math.max(parcela, TAB.salarioMinimo) * 100 + 1e-6) / 100;
+    const carencia = [12, 9, 6][pedido - 1];
+    if (meses < carencia) {
+      document.getElementById("resultado").innerHTML = `<div class="result-big"><div class="label">Sem direito ao seguro nesta solicitação</div><div class="value">${meses} meses</div></div><div class="note">Na ${pedido}ª solicitação são exigidos pelo menos ${carencia} meses trabalhados. Se continuar trabalhando, você passa a ter direito ao completar a carência.</div>`;
+      return;
+    }
+    const n = meses >= 24 ? 5 : meses >= 12 ? 4 : 3;
+    render("resultado", ["Valor de cada parcela", parcela], [
+      ["Média dos últimos salários", media],
+      ["Número de parcelas", String(n)],
+      ["Total a receber", parcela * n, "total"]
+    ], "Tabela do seguro-desemprego vigente desde 11/01/2026. O valor mínimo é o salário mínimo e o teto é de R$ 2.518,65.");
+  },
+
+  fgts() {
+    const salario = num("salario"), meses = num("meses"), informado = num("saldo");
+    if (salario <= 0 || meses <= 0) return alert("Informe o salário e o tempo de empresa.");
+    const im = Math.pow(1.03, 1 / 12) - 1, dep = salario * 0.08;
+    let saldo = 0;
+    for (let m = 1; m <= meses; m++) {
+      saldo = saldo * (1 + im) + dep;
+      if (m % 12 === 0) saldo += dep + dep / 3; // 13º e 1/3 de férias
+    }
+    saldo = informado > 0 ? informado : saldo;
+    const tab = [[500, 0.5, 0], [1000, 0.4, 50], [5000, 0.3, 150], [10000, 0.2, 650], [15000, 0.15, 1150], [20000, 0.1, 1900], [Infinity, 0.05, 2900]];
+    const [, pct, adic] = tab.find(([lim]) => saldo <= lim);
+    const aniversario = saldo * pct + adic;
+    render("resultado", [informado > 0 ? "Saldo do FGTS" : "Saldo estimado do FGTS", saldo], [
+      ["Depósito mensal (8%)", dep],
+      ["Multa de 40% na demissão sem justa causa", saldo * 0.4],
+      ["Total na demissão sem justa causa", saldo * 1.4, "total"],
+      ["Saque-aniversário por ano", aniversario],
+      ["Multa de 20% no acordo", saldo * 0.2]
+    ], informado > 0 ? "A multa considera o saldo informado. Se você já fez saques, a multa real é maior, porque incide sobre todos os depósitos do contrato." : "Estimativa com depósitos de 8% sobre salário, 13º e 1/3 de férias e rendimento de 3% ao ano, sem TR nem distribuição de lucros.");
+  },
+
+  ipva() {
+    const valor = num("valor"), aliq = num("aliquota") || Number(val("uf")), desc = num("desconto"), parcelas = Math.max(1, Math.round(num("parcelas")) || 1);
+    if (valor <= 0) return alert("Informe o valor do veículo.");
+    if (!aliq) return alert("Informe a alíquota do seu estado.");
+    const ipva = valor * aliq / 100, avista = ipva * (1 - desc / 100);
+    render("resultado", ["IPVA 2027 estimado", ipva], [
+      ["Alíquota usada", String(aliq).replace(".", ",") + "%"],
+      ...(desc ? [["À vista com " + String(desc).replace(".", ",") + "% de desconto", avista, "total"]] : []),
+      ...(parcelas > 1 ? [[parcelas + " parcelas de", ipva / parcelas]] : [])
+    ], "Estimativa pelo valor informado. O valor oficial usa o valor venal publicado pela Secretaria da Fazenda do seu estado.");
+  },
+
+  "salario-minimo-2027"() {
+    const q = num("qtd") || 1, a = TAB.salarioMinimo * q, b = TAB.salarioMinimo2027 * q;
+    render("resultado", ["Valor em 2027 (previsto)", b], [
+      ["Valor em 2026", a],
+      ["Aumento por mês", b - a, "total"],
+      ["Aumento no ano (13 salários)", (b - a) * 13]
+    ], "Previsão do projeto de orçamento de 2027. O valor oficial sai por decreto no fim de 2026.");
   },
 
   "juros-compostos"() {

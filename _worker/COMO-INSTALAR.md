@@ -40,3 +40,14 @@ Pronto: as calculadoras ganham o botão "Explique meu resultado".
 - O plano gratuito do Cloudflare permite 100 mil pedidos por dia.
 - No nível gratuito da Gemini API, o Google pode usar o conteúdo para melhorar os produtos dele. Por isso o assistente só recebe o resultado da calculadora.
 - Se o limite gratuito acabar, o assistente mostra uma mensagem pedindo para tentar mais tarde. O resto do site continua funcionando.
+
+## Cadastro de OSCs (lista de doação do IR)
+
+O mesmo Worker recebe o cadastro de OSCs do site (`/osc/cadastro-doacao/`) e publica a lista na calculadora de doação. Para ativar:
+
+1. No Cloudflare, abra **Armazenamento e bancos de dados > Workers KV** e crie um namespace chamado `tranx-osc`.
+2. No Worker `tranx-ia`, abra **Configurações > Vinculações**, adicione um **Namespace do KV** com o nome de variável `OSC` e escolha `tranx-osc`.
+3. Em **Configurações > Variáveis e segredos**, crie o segredo `ADMIN_TOKEN` com uma senha forte, criada por você. Não envie essa senha a ninguém.
+4. Publique o código de `worker.js`.
+
+Para aprovar cadastros, abra `https://tranx-ia.yamadatx.workers.dev/osc/admin` e entre com a senha. A página mostra a conferência do CNPJ na Receita (BrasilAPI) e os alertas. Antes de aprovar, confira no site do conselho que o projeto está aprovado. Endereço público de controle: `/osc/status` (número de pendentes e aprovadas).

@@ -325,6 +325,10 @@ calc_page("doacao-imposto-de-renda",
 <p>O limite de 6% vale para a soma das duas formas. Doar até 31 de dezembro tem uma vantagem: você escolhe a organização ou o fundo do seu município e pode doar os 6% para uma só causa.</p>
 <h3>Quem pode doar</h3>
 <p>Qualquer pessoa que faça a declaração no modelo completo. Quem usa o desconto simplificado não pode abater doações.</p>
+<h2>OSCs com projetos para receber sua doação</h2>
+<p>Organizações cadastradas e conferidas pela Tranx, com projeto aprovado no conselho de direitos. A doação é feita ao fundo indicado, citando o projeto. Confirme os dados com a OSC antes de doar.</p>
+<div id="lista-oscs" class="osc-lista"><p class="osc-vazio">Carregando a lista…</p></div>
+<p><a href="/osc/cadastro-doacao/">Sua OSC tem projeto aprovado? Cadastre-se na lista →</a></p>
 <h3>Como escolher uma causa</h3>
 <p>Os fundos municipais e estaduais são administrados pelos conselhos de direitos, que aprovam projetos de organizações da sociedade civil (OSCs) da sua cidade. Muitas OSCs têm projetos aprovados e aceitam doação direcionada: pergunte a uma organização que você conhece.</p>""",
   [("Doar parte do IR custa alguma coisa?", "Não, se você respeitar o limite e fizer a declaração completa. O valor doado é abatido do imposto devido, então você paga menos imposto ou recebe uma restituição maior."),
@@ -509,6 +513,40 @@ calc_page("trabalho-voluntario",
    ("O registro do trabalho voluntário gera imposto ou vínculo?", "Não. É um registro contábil, sem pagamento. O vínculo empregatício é afastado pelo termo de adesão previsto na Lei 9.608/1998."),
    ("Como provar as horas dos voluntários?", "Com um controle mensal de horas por pessoa e atividade, assinado pelo voluntário e pelo responsável da OSC, guardado junto com o termo de adesão."),
    ("O valor do trabalho voluntário pode servir de contrapartida em editais?", "Muitos editais aceitam contrapartida em bens e serviços, incluindo trabalho voluntário. Confira as regras de cada edital e use o valor calculado com documentação.")])
+
+
+# ---------------- Cadastro de OSCs para a lista de doação ----------------
+_UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split()
+write("/osc/cadastro-doacao/", head("Cadastre sua OSC na lista de doação do Imposto de Renda – Tranx Social",
+  "OSCs com projeto aprovado no conselho da criança e do adolescente ou da pessoa idosa podem se cadastrar grátis para aparecer como sugestão a quem doa parte do Imposto de Renda.", "/osc/cadastro-doacao/") +
+"""<main class="container">
+<div class="breadcrumb"><a href="/">Tranx</a> › <a href="/osc/">Tranx Social</a> › Cadastro na lista de doação</div>
+<section class="hero"><h1>Cadastre sua OSC na lista de doação do IR</h1><p>Quem usa a <a href="/calculadoras/doacao-imposto-de-renda/" style="color:#00e6c8">calculadora de doação do Imposto de Renda</a> vê uma lista de OSCs com projetos aprovados. O cadastro é gratuito.</p></section>
+<div class="calc">
+<form class="panel" id="form-osc" novalidate>
+<h2>Dados da OSC</h2>
+""" + f("cnpj", "CNPJ *", "00.000.000/0000-00") + f("nome", "Nome da OSC *", "Como é conhecida") +
+'<div class="row2">' + f("cidade", "Cidade *", "") + sel("uf", "Estado *", [("", "Escolha", " selected")] + [(u, u, "") for u in _UFS]) + "</div>" +
+sel("causa", "Causa do projeto *", [("", "Escolha", " selected"), ("crianca", "Criança e adolescente", ""), ("idoso", "Pessoa idosa", ""), ("ambas", "As duas", "")]) +
+f("conselho", "Conselho que aprovou o projeto *", "Ex.: CMDCA de Salvador") +
+f("projeto", "Nome do projeto aprovado *", "") +
+f("aprovacao", "Resolução ou registro da aprovação", "Ex.: Resolução 12/2026", "Ajuda na conferência.") +
+f("site", "Site ou rede social", "https://") +
+'<div class="field"><label for="descricao">O que o projeto faz</label><textarea id="descricao" maxlength="300" rows="3" placeholder="Até 300 caracteres"></textarea></div>' +
+"<h2>Responsável pelo cadastro</h2><p style='color:var(--muted);font-size:14px;margin-top:-6px'>Não é publicado. Serve só para falarmos sobre o cadastro.</p>" +
+f("responsavel", "Nome *", "") + f("email", "E-mail *", "", "", "email") +
+'<input type="text" id="website" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
+'<label class="check"><input type="checkbox" id="aceite"> <span>Autorizo a publicação dos dados da OSC na lista e o uso do contato do responsável conforme a <a href="/privacidade/">política de privacidade</a>. *</span></label>' +
+"""<button class="primary" type="submit">Enviar cadastro</button>
+</form>
+<div class="panel" id="resultado"><h2>Como funciona</h2>
+<ol style="padding-left:20px;line-height:1.7"><li>Você envia o cadastro.</li><li>Conferimos o CNPJ na Receita Federal e a aprovação do projeto no conselho.</li><li>Em até 7 dias a OSC aparece na lista da calculadora de doação.</li></ol>
+<h3 style="margin-top:18px">Quem pode participar</h3>
+<p style="color:var(--muted)">Associações, fundações e organizações religiosas sem fins lucrativos, com CNPJ ativo e projeto aprovado no Conselho dos Direitos da Criança e do Adolescente ou no Conselho da Pessoa Idosa, municipal, estadual ou nacional. Só esses projetos podem receber doações dedutíveis do Imposto de Renda pelos fundos.</p>
+<p style="color:var(--muted)">Para alterar dados ou sair da lista, escreva para <a href="mailto:contato@tranx.com.br">contato@tranx.com.br</a>.</p></div>
+</div>
+</main>
+""" + FOOT)
 
 # ---------------- Guias Tranx Social ----------------
 GUIAS = [
@@ -717,7 +755,8 @@ write("/osc/", head("Tranx Social – Guias e informações para OSCs",
 <div class="grid">""" + "".join(f'<a class="card" href="/osc/guias/{s_}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s_, i, n, d in GUIAS) + """</div>
 <h2 style="font-size:22px;margin:24px 0 4px">Ferramentas</h2>
 <div class="grid"><a class="card" href="/calculadoras/trabalho-voluntario/"><div class="icon">🙌</div><h3>Calculadora do trabalho voluntário</h3><p>Calcule o valor justo das horas voluntárias para registrar na contabilidade, como pede a ITG 2002.</p></a>
-<a class="card" href="/calculadoras/doacao-imposto-de-renda/"><div class="icon">🤝</div><h3>Doação do Imposto de Renda</h3><p>Mostre aos apoiadores quanto do IR eles podem destinar à sua OSC sem custo extra.</p></a></div>
+<a class="card" href="/calculadoras/doacao-imposto-de-renda/"><div class="icon">🤝</div><h3>Doação do Imposto de Renda</h3><p>Mostre aos apoiadores quanto do IR eles podem destinar à sua OSC sem custo extra.</p></a>
+<a class="card" href="/osc/cadastro-doacao/"><div class="icon">📝</div><h3>Cadastre sua OSC na lista de doação</h3><p>OSCs com projeto aprovado no conselho da criança ou do idoso podem aparecer como sugestão para quem doa parte do IR.</p></a></div>
 <article class="content">
 <h2>Checklist rápido: sua OSC está pronta para captar recursos?</h2>
 <ul>
@@ -788,7 +827,9 @@ write("/privacidade/", head("Política de privacidade – Tranx", "Política de 
 """<main class="container"><section class="hero"><h1>Política de privacidade</h1><p>Última atualização: dezembro de 2026.</p></section>
 <article class="content">
 <h2>Dados que você digita</h2>
-<p>Os valores informados nas calculadoras são processados apenas no seu navegador. Eles não são enviados nem armazenados pelos nossos servidores.</p>
+<p>Os valores informados nas calculadoras são processados apenas no seu navegador e não são armazenados. Se você pedir a explicação do assistente de IA, o resultado exibido é enviado ao serviço Gemini, do Google, só para gerar a resposta.</p>
+<h2>Cadastro de OSCs</h2>
+<p>As organizações que se cadastram na lista de sugestões da doação do Imposto de Renda informam dados da entidade e de um responsável. O nome da OSC, a cidade, a causa, o conselho, o projeto, o site e a descrição são publicados na lista. O nome e o e-mail do responsável não são publicados e servem só para contato sobre o cadastro. O CNPJ é conferido em base pública da Receita Federal. Os dados ficam armazenados na Cloudflare e podem ser removidos a qualquer momento a pedido da OSC.</p>
 <h2>Cookies e publicidade</h2>
 <p>Este site pode usar o Google Analytics para medir o número de visitas e o Google AdSense para exibir anúncios. Esses serviços podem usar cookies para mostrar anúncios com base em visitas anteriores a este e a outros sites.</p>
 <p>O Google usa cookies de publicidade que permitem a ele e a seus parceiros veicular anúncios com base nas suas visitas. Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" rel="nofollow">configurações de anúncios do Google</a>. Saiba mais sobre como o Google usa dados em <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow">policies.google.com/technologies/partner-sites</a>.</p>
@@ -987,7 +1028,7 @@ def _pagina_valor(kind, v):
 PAGINAS_VALOR = [_pagina_valor(k, v) for k in ("ferias", "decimo-terceiro") for v in SALARIOS]
 
 # sitemap / robots
-urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/sobre/", "/privacidade/"] + [sal_slug(x) for x in SALARIOS] + PAGINAS_VALOR
+urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/osc/cadastro-doacao/", "/sobre/", "/privacidade/"] + [sal_slug(x) for x in SALARIOS] + PAGINAS_VALOR
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-06</lastmod></url>\n" for u in urls) + "</urlset>\n"
 open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)

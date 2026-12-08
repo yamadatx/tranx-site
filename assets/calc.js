@@ -458,6 +458,59 @@ const CALC = {
   }
 };
 
+/* ---------- Lista e cadastro de OSCs (doação do IR) ---------- */
+function oscLista() {
+  const box = document.getElementById("lista-oscs");
+  if (!box || !IA_URL) return;
+  fetch(IA_URL + "/osc/lista").then(r => r.json()).then(({ oscs }) => {
+    box.replaceChildren();
+    if (!oscs || !oscs.length) { const p = document.createElement("p"); p.className = "osc-vazio"; p.textContent = "A lista está começando. Seja a primeira OSC cadastrada."; box.append(p); return; }
+    const ufs = [...new Set(oscs.map(o => o.uf))].sort();
+    const filtro = document.createElement("select"); filtro.setAttribute("aria-label", "Filtrar por estado");
+    filtro.append(new Option("Todos os estados", ""), ...ufs.map(u => new Option(u, u)));
+    const grade = document.createElement("div"); grade.className = "osc-grade";
+    const desenhar = () => {
+      grade.replaceChildren();
+      for (const o of oscs.filter(o => !filtro.value || o.uf === filtro.value)) {
+        const c = document.createElement("div"); c.className = "osc-card";
+        const h = document.createElement("h3"); h.textContent = o.nome;
+        const m = document.createElement("p"); m.className = "osc-meta"; m.textContent = `${o.cidade}/${o.uf} · ${o.causa}`;
+        const pj = document.createElement("p"); pj.textContent = `Projeto: ${o.projeto}${o.aprovacao ? " (" + o.aprovacao + ")" : ""} · Conselho: ${o.conselho}`;
+        c.append(h, m, pj);
+        if (o.descricao) { const d = document.createElement("p"); d.textContent = o.descricao; c.append(d); }
+        if (/^https?:\/\//i.test(o.site)) { const a = document.createElement("a"); a.href = o.site; a.rel = "nofollow noopener"; a.target = "_blank"; a.textContent = "Conhecer a OSC →"; c.append(a); }
+        grade.append(c);
+      }
+    };
+    filtro.addEventListener("change", desenhar);
+    if (ufs.length > 1) box.append(filtro);
+    box.append(grade); desenhar();
+  }).catch(() => { box.innerHTML = '<p class="osc-vazio">Não foi possível carregar a lista agora.</p>'; });
+}
+
+function oscCadastro() {
+  const form = document.getElementById("form-osc");
+  if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const out = document.getElementById("resultado"), btn = form.querySelector("button[type=submit]");
+    const dados = Object.fromEntries(["cnpj", "nome", "cidade", "uf", "causa", "conselho", "projeto", "aprovacao", "site", "descricao", "responsavel", "email", "website"].map(k => [k, (document.getElementById(k) || {}).value || ""]));
+    dados.aceite = checked("aceite");
+    btn.disabled = true; btn.textContent = "Enviando...";
+    let j = {};
+    try { const r = await fetch(IA_URL + "/osc/cadastro", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados), signal: AbortSignal.timeout(20000) }); j = await r.json(); }
+    catch (err) { j = { erro: "Não foi possível enviar agora. Tente de novo em instantes." }; }
+    btn.disabled = false; btn.textContent = "Enviar cadastro";
+    const div = document.createElement("div"); div.className = j.ok ? "result-big" : "note";
+    if (j.ok) { div.innerHTML = '<div class="label">Cadastro recebido</div>'; const p = document.createElement("p"); p.style.color = "#cfe"; p.textContent = j.mensagem; div.append(p); form.reset(); }
+    else div.textContent = j.erro || "Não foi possível enviar.";
+    out.replaceChildren(div);
+    if (window.innerWidth < 820) out.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => { oscLista(); oscCadastro(); });
+
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector("form[data-calc]");
   if (!form) return;

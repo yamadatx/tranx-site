@@ -20,6 +20,7 @@
  * Vinculação (Settings > Bindings): KV namespace com o nome de variável OSC
  */
 const MODELO_PADRAO = "gemini-flash-lite-latest"; // rápido; o "flash" comum demorava mais de 25 s
+const MODELOS_RESERVA = ["gemini-2.5-flash-lite", "gemini-flash-latest"]; // usados se o principal falhar
 const ORIGENS = ["https://tranx.com.br", "https://www.tranx.com.br"];
 const LIMITE_POR_MINUTO = 6; // por IP, por instância
 const acessos = new Map();
@@ -119,23 +120,37 @@ async function assistente(request, env, origin) {
 }
 
 async function gemini(env, sistema, contents, config) {
-  const modelo = env.GEMINI_MODEL || MODELO_PADRAO;
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: sistema }] },
-      contents,
-      generationConfig: { ...config, thinkingConfig: { thinkingLevel: "LOW" } }
-    }),
-    signal: AbortSignal.timeout(25000)
-  }).catch(e => ({ ok: false, status: 504, text: async () => String(e) }));
-  if (!r.ok) {
-    console.log("Gemini", r.status, await r.text());
-    return { erro: r.status === 429 ? "O assistente atingiu o limite gratuito por agora. Tente mais tarde." : "O assistente está indisponível no momento." };
+  // Tenta o modelo configurado e, se o Google estiver sobrecarregado ou sem cota, um modelo reserva.
+  const modelos = [...new Set([env.GEMINI_MODEL || MODELO_PADRAO, ...MODELOS_RESERVA])];
+  let ultimo = 0, motivo = "";
+  for (const modelo of modelos) {
+    for (let tentativa = 0; tentativa < 2; tentativa++) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sistema }] },
+          contents,
+          generationConfig: { ...config, ...(modelo.includes("2.5") ? {} : { thinkingConfig: { thinkingLevel: "LOW" } }) }
+        }),
+        signal: AbortSignal.timeout(14000)
+      }).catch(e => ({ ok: false, status: 504, text: async () => String(e) }));
+      if (r.ok) {
+        const g = await r.json();
+        return { texto: (g.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() };
+      }
+      ultimo = r.status;
+      const corpo = await r.text();
+      motivo = (corpo.match(/"status":\s*"([A-Z_]+)"/) || [])[1] || "";
+      console.log("Gemini", modelo, r.status, corpo.slice(0, 500));
+      if (![500, 503].includes(r.status)) break; // erro que não melhora repetindo: vai para o modelo reserva
+      await new Promise(ok => setTimeout(ok, 800));
+    }
   }
-  const g = await r.json();
-  return { texto: (g.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() };
+  return {
+    erro: ultimo === 429 ? "O assistente atingiu o limite gratuito por agora. Tente mais tarde." : "O assistente está indisponível no momento.",
+    codigo: ultimo + (motivo ? " " + motivo : "")
+  };
 }
 
 /* ---------------- Chat de atendimento ---------------- */
@@ -150,7 +165,7 @@ async function chat(request, env, origin) {
   const pagina = txt(dados.pagina, 200);
   const sistema = PROMPT_CHAT + (pagina ? `\n\nO visitante está na página ${SITE}${pagina}` : "");
   const r = await gemini(env, sistema, msgs, { maxOutputTokens: 1400, temperature: 0.3 });
-  if (r.erro) return json({ erro: r.erro }, 502, origin);
+  if (r.erro) return json({ erro: r.erro, codigo: r.codigo }, 502, origin);
   return json({ resposta: r.texto || "Não entendi bem. Pode reformular a pergunta?" }, 200, origin);
 }
 
@@ -341,11 +356,12 @@ export default {
     if (request.method !== "POST") return json({ erro: "Use POST." }, 405, origin);
     const proprio = new URL(request.url).origin; // a página de prévia é servida pelo próprio Worker
     if (!ORIGENS.includes(origin) && origin !== proprio) return json({ erro: "Origem não autorizada." }, 403, origin);
-    if (limitado(request.headers.get("CF-Connecting-IP") || "?")) return json({ erro: "Muitos pedidos. Tente de novo em um minuto." }, 429, origin);
+    const ip = request.headers.get("CF-Connecting-IP") || "?";
+    if (pathname === "/chat") return limitado("chat:" + ip, 15) ? json({ erro: "Muitas perguntas seguidas. Espere um minuto." }, 429, origin) : chat(request, env, origin);
+    if (limitado(ip)) return json({ erro: "Muitos pedidos. Tente de novo em um minuto." }, 429, origin);
 
     if (pathname === "/osc/cadastro") return cadastrar(request, env, origin);
     if (pathname === "/") return assistente(request, env, origin);
-    if (pathname === "/chat") return chat(request, env, origin);
     return json({ erro: "Endereço desconhecido." }, 404, origin);
   }
 };

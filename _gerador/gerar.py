@@ -1,6 +1,10 @@
 import json, os, sys, html
 OUT = sys.argv[1]
 SITE = "https://tranx.com.br"
+# Páginas por valor (salário/férias/13º de R$ X): ficam fora do Google (noindex) e do sitemap
+# enquanto o AdSense revisa o site, porque são quase iguais entre si. Mude para True depois
+# da aprovação, quando cada página tiver texto próprio.
+INDEXAR_VALORES = False
 BRAND = 'TRAN<span>X</span>'
 # Versão dos arquivos CSS/JS: muda sozinha quando eles mudam, para o navegador não usar a cópia antiga.
 import hashlib as _h, pathlib as _p
@@ -26,8 +30,9 @@ CALCS = [
 SALARIOS = [1621, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 3800, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 9000, 10000, 12000, 15000]
 def sal_slug(v): return f"/calculadoras/salario-liquido/{v}/"
 
-def head(title, desc, path, extra=""):
+def head(title, desc, path, extra="", noindex=False):
     url = SITE + path
+    robots = '\n<meta name="robots" content="noindex, follow">' if noindex else ""
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -35,7 +40,7 @@ def head(title, desc, path, extra=""):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{robots}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
@@ -74,7 +79,7 @@ def head(title, desc, path, extra=""):
 
 FOOT = """<footer class="site"><div class="container">
 <div>© 2026 Tranx · Tecnologia, IA e impacto social.</div>
-<div><a href="/calculadoras/">Calculadoras</a><a href="/osc/">Tranx Social</a><a href="/sobre/">Sobre e contato</a><a href="/privacidade/">Privacidade</a></div>
+<div><a href="/calculadoras/">Calculadoras</a><a href="/osc/">Tranx Social</a><a href="/sobre/">Sobre e contato</a><a href="/privacidade/">Privacidade</a><a href="/termos/">Termos de uso</a></div>
 </div></footer>
 <script src="/assets/calc.js?v={VERSAO}"></script>
 </body>
@@ -823,6 +828,28 @@ write("/sobre/", head("Sobre e contato – Tranx", "Conheça a Tranx e fale cono
 </article></main>
 """ + FOOT)
 
+write("/termos/", head("Termos de uso – Tranx", "Condições de uso das calculadoras e dos conteúdos da Tranx.", "/termos/") +
+"""<main class="container"><section class="hero"><h1>Termos de uso</h1><p>Última atualização: dezembro de 2026.</p></section>
+<article class="content">
+<h2>O que é a Tranx</h2>
+<p>A Tranx oferece, de graça, calculadoras trabalhistas e financeiras e guias informativos para organizações da sociedade civil. Ao usar o site, você concorda com estes termos.</p>
+<h2>Resultados são estimativas</h2>
+<p>As calculadoras seguem a legislação brasileira e as tabelas oficiais em vigor na data da última atualização. Os resultados são estimativas e podem ser diferentes do valor do holerite, da rescisão ou da declaração, por causa de acordos coletivos, médias, faltas, benefícios ou mudanças na lei. Eles não substituem a orientação de um contador, advogado ou do órgão responsável.</p>
+<h2>Assistente de IA</h2>
+<p>A explicação gerada por inteligência artificial é um apoio para entender o resultado e pode conter erros. Confira sempre os números com a calculadora e com as fontes oficiais.</p>
+<h2>Conteúdo para OSCs</h2>
+<p>Os guias da Tranx Social são informativos e não constituem consultoria. A lista de OSCs para doação do Imposto de Renda traz dados informados pelas próprias organizações. A Tranx confere o CNPJ, mas não garante a atuação de cada entidade: verifique antes de doar.</p>
+<h2>Anúncios e links de parceiros</h2>
+<p>O site é mantido por anúncios do Google AdSense e pode ter links de parceiros. Os anúncios são escolhidos pelo Google e não representam recomendação da Tranx.</p>
+<h2>Uso do conteúdo</h2>
+<p>Você pode usar os resultados para fins pessoais e compartilhar links das páginas. A cópia integral dos textos ou das calculadoras para outros sites não é permitida sem autorização.</p>
+<h2>Responsabilidade</h2>
+<p>A Tranx não se responsabiliza por decisões tomadas apenas com base nos resultados do site. Se encontrar um erro, avise pelo e-mail <a href="mailto:contato@tranx.com.br">contato@tranx.com.br</a> para que possamos corrigir.</p>
+<h2>Privacidade</h2>
+<p>O tratamento de dados e o uso de cookies estão descritos na <a href="/privacidade/">política de privacidade</a>.</p>
+</article></main>
+""" + FOOT)
+
 write("/privacidade/", head("Política de privacidade – Tranx", "Política de privacidade e de cookies da Tranx Calculadoras.", "/privacidade/") +
 """<main class="container"><section class="hero"><h1>Política de privacidade</h1><p>Última atualização: dezembro de 2026.</p></section>
 <article class="content">
@@ -942,7 +969,7 @@ for i, v in enumerate(SALARIOS):
 <section class="related"><h2>Outros salários</h2><div class="grid" style="padding:0">{viz_html}</div></section>
 </main>
 """
-    write(sal_slug(v), head(title, desc, sal_slug(v), ld(faq_ld) + "\n" + ld(crumbs)) + body + FOOT)
+    write(sal_slug(v), head(title, desc, sal_slug(v), ld(faq_ld) + "\n" + ld(crumbs), noindex=not INDEXAR_VALORES) + body + FOOT)
 
 
 
@@ -1022,13 +1049,13 @@ def _pagina_valor(kind, v):
 <section class="related"><h2>{outros}</h2><div class="grid" style="padding:0">{viz_html}</div></section>
 </main>
 """
-    write(path, head(title, desc, path, ld(faq_ld) + "\n" + ld(crumbs)) + body + FOOT)
+    write(path, head(title, desc, path, ld(faq_ld) + "\n" + ld(crumbs), noindex=not INDEXAR_VALORES) + body + FOOT)
     return path
 
 PAGINAS_VALOR = [_pagina_valor(k, v) for k in ("ferias", "decimo-terceiro") for v in SALARIOS]
 
 # sitemap / robots
-urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/osc/cadastro-doacao/", "/sobre/", "/privacidade/"] + [sal_slug(x) for x in SALARIOS] + PAGINAS_VALOR
+urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/osc/cadastro-doacao/", "/sobre/", "/privacidade/", "/termos/"] + (([sal_slug(x) for x in SALARIOS] + PAGINAS_VALOR) if INDEXAR_VALORES else [])
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-06</lastmod></url>\n" for u in urls) + "</urlset>\n"
 open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)

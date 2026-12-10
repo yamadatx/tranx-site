@@ -141,6 +141,8 @@ def main():
         "=== assets/calc.js COMPLETO (versão do PR, para conferir as contas) ===\n"
         f"{ler('assets/calc.js')}\n"
     )
+    if "_gerador/gerar.py" in arquivos:
+        prompt += f"\n=== _gerador/gerar.py COMPLETO (versão do PR) ===\n{ler('_gerador/gerar.py')}\n"
 
     modelos = [m for m in [os.environ.get("GEMINI_MODEL", "").strip()] if m] or MODELOS_PADRAO
     if modelos != MODELOS_PADRAO:

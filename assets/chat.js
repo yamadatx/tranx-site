@@ -59,8 +59,8 @@
   // Texto do bot -> parágrafos com links clicáveis (sem HTML vindo da IA).
   function formatar(texto, alvo) {
     const re = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?]|[\w.+-]+@[\w-]+\.[\w.-]*\w)/g;
-    texto.split(/\n+/).filter(p => p.trim()).forEach((par, i) => {
-      if (i) alvo.append(el("br"), el("br"));
+    texto.trim().replace(/\n{3,}/g, "\n\n").split("\n").forEach((par, i) => {
+      if (i) alvo.append(el("br"));
       let ult = 0;
       for (const m of par.matchAll(re)) {
         alvo.append(document.createTextNode(par.slice(ult, m.index)));

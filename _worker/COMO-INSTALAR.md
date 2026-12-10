@@ -51,3 +51,12 @@ O mesmo Worker recebe o cadastro de OSCs do site (`/osc/cadastro-doacao/`) e pub
 4. Publique o código de `worker.js`.
 
 Para aprovar cadastros, abra `https://tranx-ia.yamadatx.workers.dev/osc/admin` e entre com a senha. A página mostra a conferência do CNPJ na Receita (BrasilAPI) e os alertas. Antes de aprovar, confira no site do conselho que o projeto está aprovado. Endereço público de controle: `/osc/status` (número de pendentes e aprovadas).
+
+## Chat de atendimento
+
+O mesmo Worker atende o chat flutuante do site (`assets/chat.js`, botão **Dúvidas?**), usando a mesma chave da Gemini. Não precisa de nenhuma configuração nova: basta publicar o `worker.js`.
+
+- **Prévia sem mexer no site:** `https://tranx-ia.yamadatx.workers.dev/chat/previa` mostra a página inicial com o chat. Para outra página, use `?p=`, por exemplo `/chat/previa?p=/calculadoras/ferias/`.
+- **Ligar no site:** colocar `<script src="/assets/chat.js" defer></script>` antes de `</body>` no `index.html` da raiz e no gerador (`_gerador/gerar.py`, função `head`/rodapé), e gerar as páginas de novo.
+- **O que o chat sabe:** está em `PROMPT_CHAT` no `worker.js` (lista de calculadoras, guias do Tranx Social e regras). Ao criar uma calculadora ou guia novo, acrescente a página lá.
+- A conversa não é guardada no servidor; fica só na aba do visitante. Cada pergunta conta no mesmo limite de 6 pedidos por minuto por visitante.

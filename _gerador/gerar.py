@@ -9,7 +9,7 @@ BRAND = 'TRAN<span>X</span>'
 # Versão dos arquivos CSS/JS: muda sozinha quando eles mudam, para o navegador não usar a cópia antiga.
 import hashlib as _h, pathlib as _p
 _RAIZ = _p.Path(__file__).resolve().parent.parent
-VERSAO = _h.md5(b''.join((_RAIZ / f).read_bytes() for f in ('assets/style.css', 'assets/calc.js'))).hexdigest()[:8]
+VERSAO = _h.md5(b''.join((_RAIZ / f).read_bytes() for f in ('assets/style.css', 'assets/calc.js', 'assets/chat.js'))).hexdigest()[:8]
 
 CALCS = [
   ("salario-liquido", "💰", "Salário líquido", "Descubra quanto cai na conta depois do INSS e do Imposto de Renda."),
@@ -82,6 +82,7 @@ FOOT = """<footer class="site"><div class="container">
 <div><a href="/calculadoras/">Calculadoras</a><a href="/osc/">Tranx Social</a><a href="/sobre/">Sobre e contato</a><a href="/privacidade/">Privacidade</a><a href="/termos/">Termos de uso</a></div>
 </div></footer>
 <script src="/assets/calc.js?v={VERSAO}"></script>
+<script src="/assets/chat.js?v={VERSAO}" defer></script>
 </body>
 </html>
 """.replace("{VERSAO}", VERSAO)
@@ -836,7 +837,7 @@ write("/termos/", head("Termos de uso – Tranx", "Condições de uso das calcul
 <h2>Resultados são estimativas</h2>
 <p>As calculadoras seguem a legislação brasileira e as tabelas oficiais em vigor na data da última atualização. Os resultados são estimativas e podem ser diferentes do valor do holerite, da rescisão ou da declaração, por causa de acordos coletivos, médias, faltas, benefícios ou mudanças na lei. Eles não substituem a orientação de um contador, advogado ou do órgão responsável.</p>
 <h2>Assistente de IA</h2>
-<p>A explicação gerada por inteligência artificial é um apoio para entender o resultado e pode conter erros. Confira sempre os números com a calculadora e com as fontes oficiais.</p>
+<p>A explicação e as respostas do chat geradas por inteligência artificial são um apoio para entender os resultados e as regras e podem conter erros. Confira sempre os números com a calculadora e com as fontes oficiais.</p>
 <h2>Conteúdo para OSCs</h2>
 <p>Os guias da Tranx Social são informativos e não constituem consultoria. A lista de OSCs para doação do Imposto de Renda traz dados informados pelas próprias organizações. A Tranx confere o CNPJ, mas não garante a atuação de cada entidade: verifique antes de doar.</p>
 <h2>Anúncios e links de parceiros</h2>
@@ -855,6 +856,7 @@ write("/privacidade/", head("Política de privacidade – Tranx", "Política de 
 <article class="content">
 <h2>Dados que você digita</h2>
 <p>Os valores informados nas calculadoras são processados apenas no seu navegador e não são armazenados. Se você pedir a explicação do assistente de IA, o resultado exibido é enviado ao serviço Gemini, do Google, só para gerar a resposta.</p>
+<p>No chat de dúvidas (botão "Dúvidas?"), as perguntas que você escreve e a página em que você está são enviadas ao serviço Gemini, do Google, só para gerar a resposta. A Tranx não guarda as conversas: elas ficam apenas na aba do seu navegador até você fechá-la. No nível gratuito da Gemini, o Google pode usar esse conteúdo para melhorar os próprios serviços, por isso não escreva CPF, documentos ou outros dados pessoais no chat.</p>
 <h2>Cadastro de OSCs</h2>
 <p>As organizações que se cadastram na lista de sugestões da doação do Imposto de Renda informam dados da entidade e de um responsável. O nome da OSC, a cidade, a causa, o conselho, o projeto, o site e a descrição são publicados na lista. O nome e o e-mail do responsável não são publicados e servem só para contato sobre o cadastro. O CNPJ é conferido em base pública da Receita Federal. Os dados ficam armazenados na Cloudflare e podem ser removidos a qualquer momento a pedido da OSC.</p>
 <h2>Cookies e publicidade</h2>

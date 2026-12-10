@@ -134,12 +134,14 @@
       dig.innerHTML = "<span></span><span></span><span></span>";
       lista.append(dig); rolar();
       if (typeof window.gtag === "function") window.gtag("event", "chat_pergunta");
+      const pedir = () => fetch(API + "/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mensagens: estado.msgs.slice(-MAX_MSGS), pagina: location.pathname }),
+        signal: AbortSignal.timeout(35000)
+      });
       try {
-        const r = await fetch(API + "/chat", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mensagens: estado.msgs.slice(-MAX_MSGS), pagina: location.pathname }),
-          signal: AbortSignal.timeout(30000)
-        });
+        let r = await pedir();
+        if (r.status === 502) { await new Promise(ok => setTimeout(ok, 2500)); r = await pedir(); } // IA gratuita sobrecarregada: tenta mais uma vez
         const j = await r.json().catch(() => ({}));
         dig.remove();
         if (!r.ok || !j.resposta) throw new Error(j.erro || "falha");
@@ -148,7 +150,7 @@
       } catch (e) {
         dig.remove();
         estado.msgs.pop(); salvar(); // a pergunta pode ser reenviada
-        const msg = e && e.message && e.message !== "falha" && !/abort|timeout|fetch/i.test(e.message) ? e.message : "Não consegui responder agora.";
+        const msg = e && e.message && e.message !== "falha" && !/abort|timeout|fetch/i.test(e.message) ? e.message : "O serviço de IA está muito ocupado agora.";
         bolha("erro", msg + " Tente de novo em instantes ou escreva para contato@tranx.com.br");
       } finally {
         ocupado = false; enviar.disabled = false; campo.focus();

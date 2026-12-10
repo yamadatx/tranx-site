@@ -123,29 +123,31 @@ async function gemini(env, sistema, contents, config) {
   // Tenta o modelo configurado e, se o Google estiver sobrecarregado ou sem cota, um modelo reserva.
   const modelos = [...new Set([env.GEMINI_MODEL || MODELO_PADRAO, ...MODELOS_RESERVA])];
   let ultimo = 0, motivo = "";
-  for (const modelo of modelos) {
-    for (let tentativa = 0; tentativa < 2; tentativa++) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sistema }] },
-          contents,
-          generationConfig: { ...config, ...(modelo.includes("2.5") ? {} : { thinkingConfig: { thinkingLevel: "LOW" } }) }
-        }),
-        signal: AbortSignal.timeout(14000)
-      }).catch(e => ({ ok: false, status: 504, text: async () => String(e) }));
-      if (r.ok) {
-        const g = await r.json();
-        return { texto: (g.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() };
-      }
-      ultimo = r.status;
-      const corpo = await r.text();
-      motivo = (corpo.match(/"status":\s*"([A-Z_]+)"/) || [])[1] || "";
-      console.log("Gemini", modelo, r.status, corpo.slice(0, 500));
-      if (![500, 503].includes(r.status)) break; // erro que não melhora repetindo: vai para o modelo reserva
-      await new Promise(ok => setTimeout(ok, 800));
+  const inicio = Date.now();
+  // Revezamento: cada tentativa usa o próximo modelo; quando o Google responde "sobrecarregado" (503), espera um pouco e tenta de novo.
+  for (let tentativa = 0; tentativa < 6 && Date.now() - inicio < 20000; tentativa++) {
+    const modelo = modelos[tentativa % modelos.length];
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sistema }] },
+        contents,
+        generationConfig: { ...config, ...(modelo.includes("2.5") ? {} : { thinkingConfig: { thinkingLevel: "LOW" } }) }
+      }),
+      signal: AbortSignal.timeout(Math.max(4000, 22000 - (Date.now() - inicio)))
+    }).catch(e => ({ ok: false, status: 504, text: async () => String(e) }));
+    if (r.ok) {
+      const g = await r.json();
+      return { texto: (g.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim() };
     }
+    ultimo = r.status;
+    const corpo = await r.text();
+    motivo = (corpo.match(/"status":\s*"([A-Z_]+)"/) || [])[1] || "";
+    console.log("Gemini", modelo, r.status, corpo.slice(0, 300));
+    if (r.status === 504) break; // demorou demais: não dá tempo de outra tentativa
+    if (r.status === 400 || r.status === 403) break; // pedido ou chave com problema: repetir não adianta
+    await new Promise(ok => setTimeout(ok, 600 + 400 * tentativa));
   }
   return {
     erro: ultimo === 429 ? "O assistente atingiu o limite gratuito por agora. Tente mais tarde." : "O assistente está indisponível no momento.",

@@ -27,3 +27,12 @@ O site de consultoria anterior está salvo na branch `backup-site-consultoria`.
 ## Onde colar os códigos do Google
 
 Em `_gerador/gerar.py`, na função `head()`, há comentários marcando onde entram o Google Analytics e o AdSense. Cole os códigos ali e gere as páginas de novo.
+
+## Revisão automática pelo Gemini
+
+Todo PR recebe um comentário do Gemini (workflow `.github/workflows/revisao-gemini.yml`), que audita
+o código e a matemática das calculadoras. O Claude responde e corrige cada ponto antes do merge.
+
+- Precisa do segredo `GEMINI_API_KEY` em Settings > Secrets and variables > Actions (plano gratuito da API do Gemini).
+- Modelo: `gemini-flash-latest`, com `gemini-flash-lite-latest` de reserva. Para trocar, crie a variável `GEMINI_MODEL` na mesma tela (aba Variables).
+- Para revisar um PR de novo: Actions > Revisão Gemini > Run workflow, informando o número do PR.

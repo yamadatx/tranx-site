@@ -171,6 +171,20 @@ function avosFerias(ini, fim) {
 
 /* ---------- Calculadoras ---------- */
 const CALC = {
+  "cashback-cbs"() {
+    const renda = num("renda"), pessoas = Math.floor(num("pessoas"));
+    if (!String(val("renda") || "").trim() || pessoas < 1) return alert("Informe a renda da família e o número de pessoas.");
+    const a = (num("aliquota") || 10.4) / 100, porPessoa = renda / pessoas, limite = TAB.salarioMinimo2027 / 2;
+    const cbs = v => Math.max(0, v) * a / (1 + a);
+    const itens = [["Luz", "energia", 1], ["Água e esgoto", "agua", 1], ["Gás", "gas", 1], ["Telefone e internet", "telecom", 1], ["Outras compras (20%)", "compras", 0.2]]
+      .map(([rot, id, p]) => [rot, r2(cbs(num(id)) * p), num(id)]).filter(i => i[2] > 0);
+    const temDireito = porPessoa <= limite, mes = temDireito ? r2(itens.reduce((s, i) => s + i[1], 0)) : 0;
+    const linhas = [["Renda por pessoa", porPessoa], ["Limite (meio salário mínimo de 2027, previsto)", limite], ["Se enquadra pela renda?", temDireito ? "Sim" : "Não"]];
+    if (temDireito) { for (const [rot, v] of itens) linhas.push([rot, v]); linhas.push(["Estimativa em 12 meses", mes * 12, "total"]); }
+    render("resultado", ["Devolução estimada por mês (até)", mes], linhas, temDireito
+      ? "Estimativa: o valor real tende a ser menor. É preciso estar no CadÚnico e com o CPF regular."
+      : "A renda por pessoa passa do limite de meio salário mínimo, então a família não entra no cashback.");
+  },
   "hora-extra"() {
     const salario = num("salario"), jornada = num("jornada") || 42;
     if (salario <= 0) return alert("Informe o salário bruto.");

@@ -20,6 +20,7 @@ CALCS = [
   ("juros-compostos", "📈", "Juros compostos", "Simule seus investimentos com aportes mensais ao longo do tempo."),
   ("doacao-imposto-de-renda", "🤝", "Doação do Imposto de Renda", "Veja quanto do seu IR você pode destinar a projetos sociais sem pagar nada a mais."),
   ("hora-extra", "⏱️", "Hora extra e jornada 5x2", "Veja quanto vale sua hora na jornada de 42 ou 40 horas e calcule as horas extras."),
+  ("cashback-cbs", "💸", "Cashback da CBS", "Estime quanto a sua família pode receber de volta a partir de 2027, pelo CadÚnico."),
   ("seguro-desemprego", "🛟", "Seguro-desemprego", "Descubra o valor da parcela e quantas parcelas você vai receber em 2026."),
   ("fgts", "🏦", "FGTS e saque-aniversário", "Estime seu saldo do FGTS, a multa de 40% e quanto sacar no aniversário."),
   ("ipva", "🚗", "IPVA 2027", "Calcule o IPVA do seu carro pelo valor da tabela Fipe, à vista ou parcelado."),
@@ -229,6 +230,40 @@ calc_page("hora-extra",
    ("O salário diminui com a jornada menor?", "Não. A Emenda Constitucional 141 proíbe a redução salarial, inclusive dos pisos."),
    ("Quando a jornada cai para 40 horas?", "Um ano depois do início das 42 horas, ou seja, em meados de dezembro de 2027."),
    ("O resultado já tem os descontos?", "Não. Os valores são brutos, antes de INSS e Imposto de Renda, e não incluem adicional noturno nem outras verbas.")])
+
+# ---------------- Cashback da CBS ----------------
+LC214 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm"
+D12955 = "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d12955.htm"
+CBS_SENADO = "https://www12.senado.leg.br/noticias/materias/2026/12/09/senado-fixa-em-10-5-a-aliquota-de-referencia-da-cbs-novo-tributo-para-2027"
+calc_page("cashback-cbs",
+  "Calculadora do Cashback da CBS 2027 – quanto sua família recebe de volta",
+  "Calculadora do cashback da CBS",
+  "Cashback da reforma tributária: veja quem do CadÚnico tem direito e estime quanto volta da CBS em luz, água, gás, telefone e compras a partir de 2027.",
+  "Informe a renda, o número de pessoas e os gastos do mês para saber se a sua família se enquadra e quanto pode receber de volta da CBS a partir de 2027.",
+  '<div class="row2">' + f("renda", "Renda da família por mês (R$)", "Ex.: 1.600,00", "Some a renda de todos e os benefícios, como o Bolsa Família") + f("pessoas", "Pessoas na família", "Ex.: 3", "", "number", 'min="1" step="1"') + "</div>" +
+  '<div class="row2">' + f("energia", "Conta de luz (R$/mês)", "Ex.: 120,00") + f("agua", "Água e esgoto (R$/mês)", "Ex.: 70,00") + "</div>" +
+  '<div class="row2">' + f("gas", "Gás: botijão de até 13 kg ou encanado (R$/mês)", "Ex.: 110,00") + f("telecom", "Telefone e internet (R$/mês)", "Ex.: 100,00") + "</div>" +
+  f("compras", "Outras compras com CPF na nota (R$/mês)", "Ex.: 500,00", "Não inclua a cesta básica (CBS zero), bebidas alcoólicas nem cigarros") +
+  f("aliquota", "Alíquota da CBS (%)", "10,4", "Estimativa padrão para 2027. Alguns produtos pagam menos", "text", 'value="10,4"'),
+  f"""<h2>Quem tem direito ao cashback da CBS</h2>
+<p>Pela <a href="{LC214}" rel="noopener" target="_blank">Lei Complementar 214/2025</a>, recebe a família de baixa renda que cumpra todos estes requisitos:</p>
+<ul><li>estar no Cadastro Único (CadÚnico);</li>
+<li>ter renda mensal por pessoa de até meio salário mínimo;</li>
+<li>o responsável pela família morar no Brasil e estar com o CPF regular.</li></ul>
+<p>A inclusão é automática, a partir dos dados do CadÚnico. Vale manter o cadastro atualizado e pedir a nota fiscal com o CPF de quem é da família.</p>
+<h2>Quanto volta</h2>
+<table><tr><th>Gasto</th><th>Devolução da CBS</th><th>Como recebe</th></tr>
+<tr><td>Luz, água, esgoto, gás encanado, telefone e internet</td><td>100%</td><td>Desconto na própria conta</td></tr>
+<tr><td>Botijão de gás de até 13 kg</td><td>100%</td><td>Depósito ao responsável pela família</td></tr>
+<tr><td>Demais compras para a casa</td><td>20%</td><td>Depósito ao responsável pela família</td></tr></table>
+<p>Vale para o que for consumido a partir de janeiro de 2027. Produtos sujeitos ao Imposto Seletivo ficam de fora. O desconto nas contas vale para uma conta de cada serviço na casa da família (no celular há exceção). Os detalhes estão no <a href="{D12955}" rel="noopener" target="_blank">Decreto 12.955/2026</a>, e a Receita Federal ainda pode definir limites de acordo com a renda.</p>
+<h2>Como fazemos a estimativa</h2>
+<p>A CBS já vem dentro do preço. Calculamos a parte dela como <b>valor × alíquota ÷ (100% + alíquota)</b> e aplicamos o percentual de devolução. O Senado fixou em 10,5% a <a href="{CBS_SENADO}" rel="noopener" target="_blank">alíquota de referência de 2027</a>; com a redução de 0,1 ponto prevista para o período, usamos 10,4%.</p>
+<p>O resultado é um <b>teto aproximado</b>: ICMS e ISS que estão no preço não entram na base da CBS, e produtos com alíquota reduzida devolvem menos. O valor real aparece no extrato da devolução.</p>""",
+  [("Preciso fazer algum cadastro para o cashback?", "Não há inscrição separada: quem está no CadÚnico e cumpre os requisitos é incluído automaticamente, e pode pedir para sair."),
+   ("Quando começa o cashback?", "A devolução da CBS vale para o consumo a partir de janeiro de 2027. A parte do IBS começa em 2029."),
+   ("Quando o dinheiro cai na conta?", "O decreto prevê pagamento até o dia 25 do mês seguinte ao período de apuração, que pode ser mensal ou trimestral. Nas contas de luz, água, gás encanado e telefone, o valor vem como desconto."),
+   ("Quem está no Simples ou é MEI também recebe?", "O direito depende da renda familiar e do CadÚnico, não do trabalho. Compras usadas em um negócio não contam.")])
 
 # ---------------- Rescisão ----------------
 calc_page("rescisao",

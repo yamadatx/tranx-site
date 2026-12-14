@@ -33,6 +33,10 @@ def sal_slug(v): return f"/calculadoras/salario-liquido/{v}/"
 def head(title, desc, path, extra="", noindex=False):
     url = SITE + path
     robots = '\n<meta name="robots" content="noindex, follow">' if noindex else ""
+    partes = path.strip("/").split("/")
+    previa = "osc" if partes[0] == "osc" else "tranx"
+    if partes[0] == "calculadoras" and len(partes) > 1 and partes[1] in [c[0] for c in CALCS]:
+        previa = partes[1]
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -46,6 +50,10 @@ def head(title, desc, path, extra="", noindex=False):
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="{SITE}/assets/og/{previa}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#080c10">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><rect width='36' height='36' rx='8' fill='%23080c10'/><polygon points='18,5 31,30 5,30' stroke='%2300e6c8' stroke-width='2' fill='none'/><circle cx='18' cy='20' r='3' fill='%2300e6c8'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">

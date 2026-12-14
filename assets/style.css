@@ -134,3 +134,7 @@ footer.site a:hover{color:var(--cyan)}
 .osc-meta{color:var(--muted);font-weight:600}
 .osc-vazio{color:var(--muted);font-style:italic}
 textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);font:inherit;resize:vertical}
+.share-box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.share-box span{flex:1 0 100%;font-size:13px;color:var(--muted);font-weight:600}
+.share-box button{flex:1;background:#fff;color:var(--accent-dark);border:1.5px solid rgba(0,137,122,.4);border-radius:var(--radius-sm);padding:11px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.share-box button:hover{background:var(--accent-soft);border-color:var(--accent)}

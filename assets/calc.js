@@ -171,6 +171,30 @@ function avosFerias(ini, fim) {
 
 /* ---------- Calculadoras ---------- */
 const CALC = {
+  "hora-extra"() {
+    const salario = num("salario"), jornada = num("jornada") || 42;
+    if (salario <= 0) return alert("Informe o salário bruto.");
+    const divisor = jornada * 5, hora = salario / divisor; // jornada ÷ 6 × 30
+    const adic = Math.max(50, num("adicional") || 50), h50 = Math.max(0, num("he50")), h100 = Math.max(0, num("he100"));
+    const v50 = r2(hora * (1 + adic / 100) * h50), v100 = r2(hora * 2 * h100), extras = r2(v50 + v100);
+    const uteis = num("uteis"), descansos = num("descansos");
+    const dsr = uteis > 0 && descansos > 0 ? r2(extras / uteis * descansos) : 0;
+    const linhas = [
+      ["Valor da hora normal", hora],
+      ["Divisor mensal", String(divisor)],
+      [`Valor da hora extra (+${adic}%)`, hora * (1 + adic / 100)],
+      ["Valor da hora em domingo ou feriado (100%)", hora * 2]
+    ];
+    if (jornada < 44) linhas.push(["Hora na regra anterior (44 h)", salario / 220], ["Ganho no valor da hora", ((220 / divisor - 1) * 100).toFixed(1).replace(".", ",") + "%"]);
+    if (h50) linhas.push([`Extras em dias comuns (${String(h50).replace(".", ",")} h)`, v50]);
+    if (h100) linhas.push([`Extras a 100% (${String(h100).replace(".", ",")} h)`, v100]);
+    if (dsr) linhas.push(["Reflexo no descanso semanal", dsr]);
+    if (extras) linhas.push(["Salário + extras (bruto)", salario + extras + dsr, "total"]);
+    render("resultado", extras ? ["Horas extras a receber (bruto)", extras + dsr] : ["Valor da sua hora", hora], linhas,
+      "Valores brutos, antes de INSS e IR. Confira o divisor e o adicional na sua convenção coletiva." +
+      (jornada < 44 ? " Para horas trabalhadas antes da nova regra entrar em vigor (meados de dezembro de 2026), escolha 44 horas." : "") +
+      (extras && !dsr ? " O reflexo no descanso semanal não foi somado: informe os dias úteis e as folgas e feriados do mês." : ""));
+  },
   "salario-liquido"() {
     const bruto = num("bruto"), dep = num("dependentes"), outros = num("outros"), pensao = num("pensao");
     if (bruto <= 0) return alert("Informe o salário bruto.");

@@ -19,6 +19,7 @@ CALCS = [
   ("clt-x-pj", "⚖️", "CLT x PJ", "Compare o que rende mais: carteira assinada ou contrato como PJ."),
   ("juros-compostos", "📈", "Juros compostos", "Simule seus investimentos com aportes mensais ao longo do tempo."),
   ("doacao-imposto-de-renda", "🤝", "Doação do Imposto de Renda", "Veja quanto do seu IR você pode destinar a projetos sociais sem pagar nada a mais."),
+  ("hora-extra", "⏱️", "Hora extra e jornada 5x2", "Veja quanto vale sua hora na jornada de 42 ou 40 horas e calcule as horas extras."),
   ("seguro-desemprego", "🛟", "Seguro-desemprego", "Descubra o valor da parcela e quantas parcelas você vai receber em 2026."),
   ("fgts", "🏦", "FGTS e saque-aniversário", "Estime seu saldo do FGTS, a multa de 40% e quanto sacar no aniversário."),
   ("ipva", "🚗", "IPVA 2027", "Calcule o IPVA do seu carro pelo valor da tabela Fipe, à vista ou parcelado."),
@@ -195,6 +196,39 @@ calc_page("salario-liquido",
    ("O vale-transporte é descontado do salário?", "Sim, a empresa pode descontar até 6% do salário básico para custear o vale-transporte. Informe esse valor no campo Outros descontos."),
    ("Qual o desconto máximo de INSS em 2026?", "O teto de contribuição é R$ 8.475,55. Quem ganha esse valor ou mais desconta no máximo R$ 988,09 por mês."),
    ("A calculadora serve para servidor público ou PJ?", "Não. Ela segue as regras do trabalhador CLT, que contribui para o INSS. Servidores com regime próprio e PJ têm regras diferentes. Para PJ, use a calculadora CLT x PJ.")])
+
+# ---------------- Hora extra e jornada 5x2 ----------------
+EC141 = "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm"
+calc_page("hora-extra",
+  "Calculadora de Hora Extra 2026 – com a jornada 5x2 de 42 horas",
+  "Calculadora de hora extra e jornada 5x2",
+  "Fim da escala 6x1: veja quanto vale sua hora na jornada de 42 ou 40 horas semanais e calcule horas extras de 50% e 100%, com descanso semanal.",
+  "Informe seu salário e a jornada semanal para saber quanto vale sua hora e quanto receber pelas horas extras, já considerando a Emenda Constitucional 141.",
+  f("salario", "Salário bruto mensal (R$)", "Ex.: 3.200,00") +
+  sel("jornada", "Jornada semanal", [("42", "42 horas (a partir de dezembro de 2026)", " selected"), ("40", "40 horas", ""), ("44", "44 horas (regra anterior)", ""), ("36", "36 horas", "")]) +
+  '<div class="row2">' + f("he50", "Horas extras no mês (dias comuns)", "0") + f("adicional", "Adicional (%)", "50", "Mínimo de 50%; a convenção pode prever mais", "number", 'min="50" step="1" value="50"') + "</div>" +
+  f("he100", "Horas extras em domingos e feriados (100%)", "0", "Quando não houver folga compensatória") +
+  '<div class="row2">' + f("uteis", "Dias úteis no mês", "Ex.: 22", "Opcional. Não conte os dois dias de folga da semana", "number", 'min="0" max="31" step="1"') + f("descansos", "Folgas e feriados no mês", "Ex.: 8", "Opcional", "number", 'min="0" max="15" step="1"') + "</div>",
+  f"""<h2>O que muda com o fim da escala 6x1</h2>
+<p>A <a href="{EC141}" rel="noopener" target="_blank">Emenda Constitucional 141</a>, publicada em 16 de outubro de 2026, prevê dois dias de descanso semanal remunerado e reduz a jornada máxima, sem redução de salário (veja também a <a href="https://www12.senado.leg.br/noticias/materias/2026/10/16/congresso-promulga-o-fim-da-escala-6x1-e-aposentadoria-de-agentes-de-saude" rel="noopener" target="_blank">notícia do Senado sobre a promulgação</a>).</p>
+<table><tr><th>Quando</th><th>Jornada máxima</th><th>Descanso</th></tr>
+<tr><td>Antes da emenda</td><td>44 horas</td><td>1 dia por semana</td></tr>
+<tr><td>2 meses após a publicação (meados de dezembro de 2026)</td><td>42 horas</td><td>2 dias por semana</td></tr>
+<tr><td>1 ano depois (meados de dezembro de 2027)</td><td>40 horas</td><td>2 dias por semana</td></tr></table>
+<p>O limite de 8 horas por dia continua. Até a chegada das 40 horas, convenção ou acordo coletivo pode ampliar a jornada diária para distribuir as 42 horas em cinco dias (8 horas e 24 minutos, se divididas por igual).</p>
+<h3>Exceções</h3>
+<ul><li>Convenção ou acordo coletivo pode criar um regime de compensação, desde que haja em média 2 dias de descanso por semana dentro do mês e pelo menos 1 em cada semana.</li>
+<li>Quem tem diploma superior e recebe pelo menos duas vezes e meia o teto do INSS fica fora das regras de duração e controle da jornada, salvo acordo ou decisão do empregador. Isso não vale para empregados públicos.</li>
+<li>Contratos com a administração pública que envolvem mão de obra têm prazo e regras próprios de adaptação.</li></ul>
+<h2>Como calculamos a hora e a hora extra</h2>
+<p>O salário por hora é o salário mensal dividido pelo divisor da jornada. Pela regra usual (artigo 64 da CLT), o divisor é a jornada semanal dividida por 6 e multiplicada por 30: <b>220</b> para 44 horas, <b>210</b> para 42 e <b>200</b> para 40. Como o salário não pode ser reduzido, a hora passa a valer mais. Sua convenção coletiva pode fixar outro divisor, e a aplicação à jornada de 42 horas é nova: confira com o sindicato ou o RH.</p>
+<p>A hora extra vale a hora normal mais o adicional de no mínimo 50%. O trabalho em domingo ou feriado sem folga compensatória é pago em dobro. Para horas extras habituais, o reflexo no descanso semanal remunerado é o total de extras dividido pelos dias úteis e multiplicado pelas folgas semanais e feriados do mês. Como a emenda passou a prever dois dias de descanso remunerado, consideramos os dois como descanso; a contagem pode mudar conforme a convenção coletiva ou a regulamentação.</p>
+<h3>Exemplo</h3>
+<p>Com salário de R$ 2.200 e jornada de 42 horas, a hora vale R$ 10,48. Dez horas extras a 50% somam R$ 157,14.</p>""",
+  [("A escala 6x1 acabou?", "A regra geral passou a prever dois dias de descanso por semana a partir de meados de dezembro de 2026. Convenção ou acordo coletivo ainda pode criar um regime de compensação, com média de 2 descansos por semana no mês e pelo menos 1 em cada semana."),
+   ("O salário diminui com a jornada menor?", "Não. A Emenda Constitucional 141 proíbe a redução salarial, inclusive dos pisos."),
+   ("Quando a jornada cai para 40 horas?", "Um ano depois do início das 42 horas, ou seja, em meados de dezembro de 2027."),
+   ("O resultado já tem os descontos?", "Não. Os valores são brutos, antes de INSS e Imposto de Renda, e não incluem adicional noturno nem outras verbas.")])
 
 # ---------------- Rescisão ----------------
 calc_page("rescisao",
@@ -512,7 +546,7 @@ calc_page("trabalho-voluntario",
 <p>Registrar esse valor mostra o tamanho real do trabalho da organização, valoriza os voluntários e fortalece a OSC na prestação de contas, em editais e diante de financiadores, que muitas vezes pedem contrapartida.</p>
 <h3>Como achar o valor justo</h3>
 <ul><li><b>Pelo valor de mercado</b>: quanto a OSC pagaria a um profissional autônomo pela mesma atividade (por exemplo, a hora de um contador, professor ou psicólogo).</li>
-<li><b>Pelo salário</b>: salário de mercado da função ÷ 220 horas. Nesse caso, pode-se somar os encargos que a OSC teria (13º, férias com 1/3, FGTS e, se não tiver imunidade, INSS patronal).</li></ul>
+<li><b>Pelo salário</b>: salário de mercado da função ÷ o divisor da jornada semanal (pela conta usual, 220 para 44 horas, 210 para 42 horas e 200 para 40 horas). Nesse caso, pode-se somar os encargos que a OSC teria (13º, férias com 1/3, FGTS e, se não tiver imunidade, INSS patronal).</li></ul>
 <p>Use fontes que possam ser comprovadas, como tabelas de conselhos profissionais, pesquisas salariais ou orçamentos, e guarde-as junto com o controle de horas.</p>
 <h3>Como contabilizar</h3>
 <table><tr><th>Lançamento</th><th>Conta</th></tr>

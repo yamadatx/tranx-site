@@ -191,7 +191,9 @@ const CALC = {
     if (dsr) linhas.push(["Reflexo no descanso semanal", dsr]);
     if (extras) linhas.push(["Salário + extras (bruto)", salario + extras + dsr, "total"]);
     render("resultado", extras ? ["Horas extras a receber (bruto)", extras + dsr] : ["Valor da sua hora", hora], linhas,
-      "Valores brutos, antes de INSS e IR. Confira o divisor e o adicional na sua convenção coletiva.");
+      "Valores brutos, antes de INSS e IR. Confira o divisor e o adicional na sua convenção coletiva." +
+      (jornada < 44 ? " Para horas trabalhadas antes da nova regra entrar em vigor (meados de dezembro de 2026), escolha 44 horas." : "") +
+      (extras && !dsr ? " O reflexo no descanso semanal não foi somado: informe os dias úteis e as folgas e feriados do mês." : ""));
   },
   "salario-liquido"() {
     const bruto = num("bruto"), dep = num("dependentes"), outros = num("outros"), pensao = num("pensao");

@@ -210,7 +210,7 @@ calc_page("hora-extra",
   f("he100", "Horas extras em domingos e feriados (100%)", "0", "Quando não houver folga compensatória") +
   '<div class="row2">' + f("uteis", "Dias úteis no mês", "Ex.: 22", "Opcional. Não conte os dois dias de folga da semana", "number", 'min="0" max="31" step="1"') + f("descansos", "Folgas e feriados no mês", "Ex.: 8", "Opcional", "number", 'min="0" max="15" step="1"') + "</div>",
   f"""<h2>O que muda com o fim da escala 6x1</h2>
-<p>A <a href="{EC141}" rel="noopener" target="_blank">Emenda Constitucional 141</a>, publicada em 16 de outubro de 2026, prevê dois dias de descanso semanal remunerado e reduz a jornada máxima, sem redução de salário.</p>
+<p>A <a href="{EC141}" rel="noopener" target="_blank">Emenda Constitucional 141</a>, publicada em 16 de outubro de 2026, prevê dois dias de descanso semanal remunerado e reduz a jornada máxima, sem redução de salário (veja também a <a href="https://www12.senado.leg.br/noticias/materias/2026/10/16/congresso-promulga-o-fim-da-escala-6x1-e-aposentadoria-de-agentes-de-saude" rel="noopener" target="_blank">notícia do Senado sobre a promulgação</a>).</p>
 <table><tr><th>Quando</th><th>Jornada máxima</th><th>Descanso</th></tr>
 <tr><td>Antes da emenda</td><td>44 horas</td><td>1 dia por semana</td></tr>
 <tr><td>2 meses após a publicação (meados de dezembro de 2026)</td><td>42 horas</td><td>2 dias por semana</td></tr>
@@ -546,7 +546,7 @@ calc_page("trabalho-voluntario",
 <p>Registrar esse valor mostra o tamanho real do trabalho da organização, valoriza os voluntários e fortalece a OSC na prestação de contas, em editais e diante de financiadores, que muitas vezes pedem contrapartida.</p>
 <h3>Como achar o valor justo</h3>
 <ul><li><b>Pelo valor de mercado</b>: quanto a OSC pagaria a um profissional autônomo pela mesma atividade (por exemplo, a hora de um contador, professor ou psicólogo).</li>
-<li><b>Pelo salário</b>: salário de mercado da função ÷ o divisor da jornada semanal (220 para 44 horas, 210 para 42 horas e 200 para 40 horas). Nesse caso, pode-se somar os encargos que a OSC teria (13º, férias com 1/3, FGTS e, se não tiver imunidade, INSS patronal).</li></ul>
+<li><b>Pelo salário</b>: salário de mercado da função ÷ o divisor da jornada semanal (pela conta usual, 220 para 44 horas, 210 para 42 horas e 200 para 40 horas). Nesse caso, pode-se somar os encargos que a OSC teria (13º, férias com 1/3, FGTS e, se não tiver imunidade, INSS patronal).</li></ul>
 <p>Use fontes que possam ser comprovadas, como tabelas de conselhos profissionais, pesquisas salariais ou orçamentos, e guarde-as junto com o controle de horas.</p>
 <h3>Como contabilizar</h3>
 <table><tr><th>Lançamento</th><th>Conta</th></tr>

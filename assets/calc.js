@@ -38,6 +38,30 @@ async function perguntarIA(tipo, texto) {
   }
 }
 
+/* Compartilhar o resultado. Usa botões (e não links) para o valor calculado não ir para o Analytics;
+   o link enviado não leva os dados preenchidos. */
+function botaoCompartilhar(el, destaque) {
+  const nome = ((document.querySelector("h1") || {}).textContent || "Tranx").trim();
+  const canon = document.querySelector('link[rel="canonical"]');
+  const url = (canon ? canon.href : location.origin + location.pathname) + "?utm_source=compartilhar&utm_medium=resultado";
+  const texto = `${nome}\n${destaque[0]}: ${brl(destaque[1])}\nFaça o seu cálculo grátis: ${url}`;
+  const box = document.createElement("div");
+  box.className = "share-box";
+  box.innerHTML = '<span>Compartilhar resultado</span><button type="button" data-m="whatsapp">WhatsApp</button><button type="button" data-m="copiar">Copiar</button>';
+  el.appendChild(box);
+  const medir = metodo => { if (window.gtag) gtag("event", "share", { method: metodo, content_type: "resultado", item_id: location.pathname }); };
+  box.querySelector('[data-m="whatsapp"]').addEventListener("click", () => {
+    medir("whatsapp");
+    window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
+  });
+  const copiar = box.querySelector('[data-m="copiar"]');
+  copiar.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(texto); copiar.textContent = "Copiado ✓"; medir("copiar"); }
+    catch (e) { copiar.textContent = "Não foi possível copiar"; }
+    setTimeout(() => { copiar.textContent = "Copiar"; }, 2500);
+  });
+}
+
 function botaoIA(el) {
   if (!IA_URL) return;
   const nome = (document.querySelector("h1") || {}).textContent || "";
@@ -47,7 +71,7 @@ function botaoIA(el) {
   const btn = box.querySelector("button"), out = box.querySelector(".ia-resposta");
   btn.addEventListener("click", async () => {
     btn.disabled = true; btn.textContent = "Pensando...";
-    const texto = nome + "\n" + el.innerText.replace("🤖 Explique meu resultado", "").replace("Pensando...", "");
+    const texto = nome + "\n" + el.innerText.replace("🤖 Explique meu resultado", "").replace("Pensando...", "").replace((el.querySelector(".share-box") || {}).innerText || "", "");
     const resp = await perguntarIA("explicar", texto);
     out.textContent = resp; out.hidden = false; btn.remove();
   });
@@ -106,6 +130,7 @@ function render(target, destaque, linhas, nota) {
   html += "</table>";
   if (nota) html += `<div class="note">${nota}</div>`;
   el.innerHTML = html;
+  botaoCompartilhar(el, destaque);
   botaoIA(el);
   if (window.innerWidth < 820) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }

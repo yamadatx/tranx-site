@@ -30,6 +30,8 @@ CALCS = [
 ]
 
 SALARIOS = [1621, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 3800, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 9000, 10000, 12000, 15000]
+import datetime as _dt
+HOJE = _dt.date.today().isoformat()
 def sal_slug(v): return f"/calculadoras/salario-liquido/{v}/"
 
 def head(title, desc, path, extra="", noindex=False):
@@ -109,6 +111,88 @@ def related(slug):
     cards = "".join(f'<a class="card" href="/calculadoras/{s}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s, i, n, d in CALCS if s != slug)
     return f'<section class="related"><h2>Outras calculadoras</h2><div class="grid" style="padding:0">{cards}</div></section>'
 
+import math as _m
+_INSS = [(1621.00, 0.075), (2902.84, 0.09), (4354.27, 0.12), (8475.55, 0.14)]
+_IRRF = [(2428.80, 0, 0), (2826.65, 0.075, 182.16), (3751.05, 0.15, 394.16), (4664.68, 0.225, 675.49), (float("inf"), 0.275, 908.73)]
+def _r2(v): return _m.floor(v * 100 + 0.5) / 100
+def _inss(b):
+    t, ant = 0.0, 0.0
+    for lim, a in _INSS:
+        if b <= ant: break
+        t += (min(b, lim) - ant) * a; ant = lim
+    return _r2(t)
+def _irrf(b, inss, dep=0):
+    legais = inss + dep * 189.59
+    ded = max(legais, 607.20)
+    base = max(0.0, b - ded)
+    imp = 0.0
+    for lim, a, d in _IRRF:
+        if base <= lim: imp = base * a - d; break
+    imp = max(0.0, imp)
+    if b <= 5000: red = min(312.89, imp)
+    elif b <= 7350: red = min(max(0.0, 978.62 - 0.133145 * b), imp)
+    else: red = 0.0
+    return _r2(max(0.0, imp - red)), _r2(base), ded > legais
+def _brl(v):
+    s = f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return "R$ " + s
+def _brl0(v):
+    return "R$ " + f"{v:,.0f}".replace(",", ".") if v == int(v) else _brl(v)
+
+def _ferias_val(b):
+    trib = b + b / 3; inss = _inss(trib); ir = _irrf(trib, inss)[0]
+    f20 = b / 30 * 20 * 4 / 3; inss20 = _inss(f20); ir20 = _irrf(f20, inss20)[0]
+    return trib, trib - inss - ir, f20 + b / 3 * 4 / 3 - inss20 - ir20
+def _decimo_val(b):
+    inss = _inss(b); ir = _irrf(b, inss)[0]
+    return b / 2, b / 2 - inss - ir, b - inss - ir
+_SAQUE = [(500, 0.5, 0), (1000, 0.4, 50), (5000, 0.3, 150), (10000, 0.2, 650), (15000, 0.15, 1150), (20000, 0.1, 1900), (float("inf"), 0.05, 2900)]
+def _saque_aniv(s):
+    for lim, pct, adic in _SAQUE:
+        if s <= lim: return s * pct + adic
+
+def _tabela_valores(slug):
+    """Tabela com os valores mais buscados, na própria página da calculadora (que é indexada)."""
+    def lk(x): return f'<a href="/calculadoras/{slug}/{x}/">{_brl0(float(x))}</a>'
+    if slug == "salario-liquido":
+        tit = "Tabela de salário líquido 2026 por valor"
+        cab = ["Salário bruto", "INSS", "Imposto de Renda", "Salário líquido"]
+        rows = []
+        for x in SALARIOS:
+            b = float(x); i = _inss(b); r = _irrf(b, i)[0]
+            rows.append([lk(x), _brl(i), _brl(r), f"<b>{_brl(b - i - r)}</b>"])
+        nota = "Sem dependentes e sem outros descontos. Clique no salário para ver o cálculo com dependentes."
+    elif slug == "ferias":
+        tit = "Tabela de férias 2026 por salário"
+        cab = ["Salário", "Férias + 1/3 (bruto)", "Líquido (30 dias)", "Líquido vendendo 10 dias"]
+        rows = []
+        for x in SALARIOS:
+            br, lq, lq20 = _ferias_val(float(x))
+            rows.append([lk(x), _brl(br), f"<b>{_brl(lq)}</b>", _brl(lq20)])
+        nota = "Sem dependentes e sem médias de horas extras. Clique no salário para ver o cálculo passo a passo."
+    elif slug == "decimo-terceiro":
+        tit = "Tabela do 13º salário 2026 por valor"
+        cab = ["Salário", "1ª parcela", "2ª parcela", "13º líquido total"]
+        rows = []
+        for x in SALARIOS:
+            p1, p2, lq = _decimo_val(float(x))
+            rows.append([lk(x), _brl(p1), _brl(p2), f"<b>{_brl(lq)}</b>"])
+        nota = "Para quem trabalhou os 12 meses, sem dependentes. Clique no salário para ver o valor proporcional e com dependentes."
+    elif slug == "fgts":
+        tit = "Tabela do saque-aniversário do FGTS por saldo"
+        cab = ["Saldo no FGTS", "Alíquota", "Parcela adicional", "Valor do saque"]
+        rows = []
+        for x in (300, 500, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 12000, 15000, 20000, 30000, 50000):
+            for lim, pct, adic in _SAQUE:
+                if x <= lim: break
+            rows.append([_brl0(float(x)), f"{int(pct * 100)}%", _brl(adic), f"<b>{_brl(_saque_aniv(x))}</b>"])
+        nota = "O saque-aniversário é a soma da alíquota sobre o saldo com a parcela adicional da faixa. Quem adere perde o direito de sacar o saldo ao ser demitido (a multa de 40% continua)."
+    else:
+        return ""
+    th = "".join(f"<th>{c}</th>" for c in cab)
+    tr = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return f'<section class="related"><h2>{tit}</h2><div class="panel" style="overflow-x:auto"><table class="breakdown"><tr>{th}</tr>{tr}</table><p style="margin-top:12px;color:var(--muted);font-size:14px">{nota}</p></div></section>'
+
 def calc_page(slug, title, h1, desc, intro, form, article, faq):
     path = f"/calculadoras/{slug}/"
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -121,8 +205,7 @@ def calc_page(slug, title, h1, desc, intro, form, article, faq):
         {"@type": "ListItem", "position": 2, "name": "Calculadoras", "item": SITE + "/calculadoras/"},
         {"@type": "ListItem", "position": 3, "name": h1, "item": SITE + path}]}
     faq_html = "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faq)
-    _tit = {"salario-liquido": "Salário líquido por valor", "ferias": "Férias por valor de salário", "decimo-terceiro": "13º por valor de salário"}
-    por_valor = ('<section class="related"><h2>' + _tit[slug] + '</h2><div class="panel">' + "".join(f'<a href="/calculadoras/{slug}/{x}/" style="display:inline-block;margin:0 14px 8px 0">R$ {x:,}'.replace(",", ".") + '</a>' for x in SALARIOS) + '</div></section>') if slug in _tit else ""
+    por_valor = _tabela_valores(slug)
     body = f"""<main class="container">
 <div class="breadcrumb"><a href="/">Tranx</a> › <a href="/calculadoras/">Calculadoras</a> › {h1}</div>
 <section class="hero" style="padding-top:20px"><h1>{h1}</h1><p>{intro}</p></section>
@@ -952,33 +1035,6 @@ f"""<main class="container"><section class="hero"><h1>Página não encontrada</h
 
 
 # ---------------- Salário líquido por valor (páginas de casos específicos) ----------------
-import math as _m
-_INSS = [(1621.00, 0.075), (2902.84, 0.09), (4354.27, 0.12), (8475.55, 0.14)]
-_IRRF = [(2428.80, 0, 0), (2826.65, 0.075, 182.16), (3751.05, 0.15, 394.16), (4664.68, 0.225, 675.49), (float("inf"), 0.275, 908.73)]
-def _r2(v): return _m.floor(v * 100 + 0.5) / 100
-def _inss(b):
-    t, ant = 0.0, 0.0
-    for lim, a in _INSS:
-        if b <= ant: break
-        t += (min(b, lim) - ant) * a; ant = lim
-    return _r2(t)
-def _irrf(b, inss, dep=0):
-    legais = inss + dep * 189.59
-    ded = max(legais, 607.20)
-    base = max(0.0, b - ded)
-    imp = 0.0
-    for lim, a, d in _IRRF:
-        if base <= lim: imp = base * a - d; break
-    imp = max(0.0, imp)
-    if b <= 5000: red = min(312.89, imp)
-    elif b <= 7350: red = min(max(0.0, 978.62 - 0.133145 * b), imp)
-    else: red = 0.0
-    return _r2(max(0.0, imp - red)), _r2(base), ded > legais
-def _brl(v):
-    s = f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-    return "R$ " + s
-def _brl0(v):
-    return "R$ " + f"{v:,.0f}".replace(",", ".") if v == int(v) else _brl(v)
 
 
 for i, v in enumerate(SALARIOS):
@@ -1137,7 +1193,7 @@ PAGINAS_VALOR = [_pagina_valor(k, v) for k in ("ferias", "decimo-terceiro") for 
 # sitemap / robots
 urls = ["/", "/calculadoras/"] + [f"/calculadoras/{s}/" for s, *_ in CALCS] + ["/osc/"] + [f"/osc/guias/{s}/" for s, *_ in GUIAS] + ["/osc/cadastro-doacao/", "/sobre/", "/privacidade/", "/termos/"] + (([sal_slug(x) for x in SALARIOS] + PAGINAS_VALOR) if INDEXAR_VALORES else [])
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-    f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-06</lastmod></url>\n" for u in urls) + "</urlset>\n"
+    f"  <url><loc>{SITE}{u}</loc><lastmod>{HOJE}</lastmod></url>\n" for u in urls) + "</urlset>\n"
 open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)
 open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
 print("ok")

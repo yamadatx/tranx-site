@@ -29,6 +29,15 @@ CALCS = [
   ("trabalho-voluntario", "🙌", "Trabalho voluntário (OSC)", "Calcule o valor justo do trabalho voluntário para a contabilidade da sua OSC."),
 ]
 
+GUIAS = [
+  ("regularizacao", "🗂️", "Regularização da OSC", "Documentos, certidões e cadastros que toda organização precisa manter em dia."),
+  ("mrosc", "🏛️", "Parcerias com o poder público (MROSC)", "Como funcionam os termos de fomento, de colaboração e o chamamento público."),
+  ("captacao-de-recursos", "💡", "Captação de recursos", "Onde buscar dinheiro: editais, fundos, leis de incentivo, empresas e doadores."),
+  ("prestacao-de-contas", "🧾", "Prestação de contas e transparência", "Como organizar documentos, conta bancária e relatórios sem sustos."),
+  ("gestao-e-governanca", "📋", "Gestão e governança", "Planejamento, atas, conselho fiscal, voluntariado e LGPD na prática."),
+  ("ferramentas-gratuitas", "🤖", "Ferramentas digitais gratuitas", "Programas para ONGs que dão Google Workspace, anúncios e design de graça."),
+]
+
 SALARIOS = [1621, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 3800, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 9000, 10000, 12000, 15000]
 import datetime as _dt
 HOJE = _dt.date.today().isoformat()
@@ -193,7 +202,13 @@ def _tabela_valores(slug):
     tr = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     return f'<section class="related"><h2>{tit}</h2><div class="panel" style="overflow-x:auto"><table class="breakdown"><tr>{th}</tr>{tr}</table><p style="margin-top:12px;color:var(--muted);font-size:14px">{nota}</p></div></section>'
 
-def calc_page(slug, title, h1, desc, intro, form, article, faq):
+def guias_osc(lista):
+    """Bloco "Guias para OSCs" nas calculadoras ligadas ao terceiro setor."""
+    if not lista: return ""
+    cards = "".join(f'<a class="card" href="/osc/guias/{s}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s, i, n, d in GUIAS if s in lista)
+    return f'<section class="related"><h2>Guias para OSCs</h2><div class="grid" style="padding:0">{cards}</div></section>'
+
+def calc_page(slug, title, h1, desc, intro, form, article, faq, guias=None):
     path = f"/calculadoras/{slug}/"
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
@@ -224,7 +239,7 @@ def calc_page(slug, title, h1, desc, intro, form, article, faq):
 {faq_html}
 </article>
 {por_valor}
-{related(slug)}
+{guias_osc(guias)}{related(slug)}
 </main>
 """
     write(path, head(title, desc, path, ld(app_ld) + "\n" + ld(faq_ld) + "\n" + ld(crumbs)) + body + FOOT)
@@ -501,7 +516,8 @@ calc_page("doacao-imposto-de-renda",
   [("Doar parte do IR custa alguma coisa?", "Não, se você respeitar o limite e fizer a declaração completa. O valor doado é abatido do imposto devido, então você paga menos imposto ou recebe uma restituição maior."),
    ("Quem faz a declaração simplificada pode doar?", "Pode doar, mas não consegue abater o valor do imposto. O benefício vale só para o modelo completo."),
    ("Qual o prazo para doar?", "Para doações aos fundos e à cultura, até 31 de dezembro do ano. Na própria declaração, até o fim do prazo de entrega, com até 3% para crianças e 3% para idosos."),
-   ("Posso doar para uma OSC específica?", "Pode, se ela tiver um projeto aprovado pelo conselho de direitos do fundo. Nesse caso, a doação é feita ao fundo, indicando o projeto.")])
+   ("Posso doar para uma OSC específica?", "Pode, se ela tiver um projeto aprovado pelo conselho de direitos do fundo. Nesse caso, a doação é feita ao fundo, indicando o projeto.")],
+  guias=["captacao-de-recursos", "regularizacao"])
 
 
 # ---------------- Seguro-desemprego ----------------
@@ -679,7 +695,8 @@ calc_page("trabalho-voluntario",
   [("A OSC é obrigada a contabilizar o trabalho voluntário?", "Sim. A ITG 2002 (R1) determina o reconhecimento do trabalho voluntário pelo valor justo, inclusive o de membros da diretoria e dos conselhos no exercício das funções."),
    ("O registro do trabalho voluntário gera imposto ou vínculo?", "Não. É um registro contábil, sem pagamento. O vínculo empregatício é afastado pelo termo de adesão previsto na Lei 9.608/1998."),
    ("Como provar as horas dos voluntários?", "Com um controle mensal de horas por pessoa e atividade, assinado pelo voluntário e pelo responsável da OSC, guardado junto com o termo de adesão."),
-   ("O valor do trabalho voluntário pode servir de contrapartida em editais?", "Muitos editais aceitam contrapartida em bens e serviços, incluindo trabalho voluntário. Confira as regras de cada edital e use o valor calculado com documentação.")])
+   ("O valor do trabalho voluntário pode servir de contrapartida em editais?", "Muitos editais aceitam contrapartida em bens e serviços, incluindo trabalho voluntário. Confira as regras de cada edital e use o valor calculado com documentação.")],
+  guias=["gestao-e-governanca", "prestacao-de-contas", "captacao-de-recursos"])
 
 
 # ---------------- Cadastro de OSCs para a lista de doação ----------------
@@ -716,14 +733,31 @@ f("responsavel", "Nome *", "") + f("email", "E-mail *", "", "", "email") +
 """ + FOOT)
 
 # ---------------- Guias Tranx Social ----------------
-GUIAS = [
-  ("regularizacao", "🗂️", "Regularização da OSC", "Documentos, certidões e cadastros que toda organização precisa manter em dia."),
-  ("mrosc", "🏛️", "Parcerias com o poder público (MROSC)", "Como funcionam os termos de fomento, de colaboração e o chamamento público."),
-  ("captacao-de-recursos", "💡", "Captação de recursos", "Onde buscar dinheiro: editais, fundos, leis de incentivo, empresas e doadores."),
-  ("prestacao-de-contas", "🧾", "Prestação de contas e transparência", "Como organizar documentos, conta bancária e relatórios sem sustos."),
-  ("gestao-e-governanca", "📋", "Gestão e governança", "Planejamento, atas, conselho fiscal, voluntariado e LGPD na prática."),
-  ("ferramentas-gratuitas", "🤖", "Ferramentas digitais gratuitas", "Programas para ONGs que dão Google Workspace, anúncios e design de graça."),
-]
+
+# Calculadoras indicadas em cada guia, com o motivo (links internos guia -> calculadora).
+CALC_GUIA = {
+  "regularizacao": [("doacao-imposto-de-renda", "Com registro no CMDCA ou no conselho do idoso, a OSC pode receber doações do IR pelos fundos. Mostre aos apoiadores quanto eles podem doar."),
+                    ("trabalho-voluntario", "Calcule o valor das horas voluntárias para a contabilidade, como pede a ITG 2002.")],
+  "mrosc": [("salario-liquido", "Veja o salário líquido de cada pessoa da equipe para montar a planilha de pessoal do plano de trabalho."),
+            ("ferias", "Calcule as férias com 1/3 para prever a provisão no orçamento da parceria."),
+            ("decimo-terceiro", "Calcule o 13º da equipe, outro custo que precisa estar previsto no plano de trabalho."),
+            ("rescisao", "Estime as verbas rescisórias da equipe ao fim da parceria.")],
+  "captacao-de-recursos": [("doacao-imposto-de-renda", "Use nas campanhas: mostre a cada doador quanto do IR ele pode destinar sem pagar a mais."),
+                           ("trabalho-voluntario", "Calcule o valor do trabalho voluntário para usar como contrapartida em editais.")],
+  "prestacao-de-contas": [("trabalho-voluntario", "Registre o trabalho voluntário pelo valor justo nas demonstrações contábeis (ITG 2002)."),
+                          ("rescisao", "Confira as verbas rescisórias da equipe paga com recursos da parceria antes de encerrar o projeto.")],
+  "gestao-e-governanca": [("trabalho-voluntario", "Calcule o valor das horas dos voluntários, inclusive de diretores e conselheiros."),
+                          ("salario-liquido", "Se a OSC remunera dirigentes ou equipe, veja o líquido depois do INSS e do IR.")],
+  "ferramentas-gratuitas": [("doacao-imposto-de-renda", "Divulgue a doação do IR nas redes e no site da OSC com um cálculo pronto para o doador."),
+                            ("trabalho-voluntario", "Calcule o valor do trabalho voluntário da sua OSC em poucos minutos.")],
+}
+
+def calcs_guia(slug):
+    itens = CALC_GUIA.get(slug, [])
+    if not itens: return ""
+    info = {s: (i, n) for s, i, n, d in CALCS}
+    cards = "".join(f'<a class="card" href="/calculadoras/{c}/"><div class="icon">{info[c][0]}</div><h3>{info[c][1]}</h3><p>{m}</p></a>' for c, m in itens)
+    return f'<section class="related"><h2>Calculadoras úteis para a sua OSC</h2><div class="grid" style="padding:0">{cards}</div></section>'
 
 def guia_page(slug, title, desc, intro, body, faq):
     path = f"/osc/guias/{slug}/"
@@ -744,7 +778,7 @@ def guia_page(slug, title, desc, intro, body, faq):
 <div class="note">Este guia traz orientações gerais e não substitui a análise de um contador ou advogado. A legislação muda: confira sempre a norma atual e as regras do seu município ou estado.</div>
 </article>
 <div class="panel" style="margin-bottom:32px"><h2>Onde buscar apoio especializado</h2><p style="color:var(--muted)">A Tranx Social é um espaço informativo. Para orientação sobre o caso da sua organização, procure um contador ou advogado com experiência no terceiro setor, o conselho municipal da sua área de atuação ou institutos especializados em apoio a OSCs da sua região.</p></div>
-<section class="related"><h2>Outros guias</h2><div class="grid" style="padding:0">{outros}</div></section>
+{calcs_guia(slug)}<section class="related"><h2>Outros guias</h2><div class="grid" style="padding:0">{outros}</div></section>
 </main>
 """ + FOOT)
 
@@ -769,7 +803,7 @@ guia_page("regularizacao",
 <p>Dica: crie uma pasta (física e digital) com todas as certidões e anote a data de validade de cada uma. Muitas valem só 30 a 180 dias.</p>
 <h2>Cadastros e títulos que abrem portas</h2>
 <ul>
-<li><b>Conselhos municipais</b>: o registro no Conselho dos Direitos da Criança e do Adolescente (CMDCA) ou no Conselho de Assistência Social (CMAS) é exigido para muitos editais e para receber recursos dos fundos.</li>
+<li><b>Conselhos municipais</b>: o registro no Conselho dos Direitos da Criança e do Adolescente (CMDCA) ou no Conselho de Assistência Social (CMAS) é exigido para muitos editais e para receber recursos dos fundos, inclusive as <a href="/calculadoras/doacao-imposto-de-renda/">doações do Imposto de Renda</a>.</li>
 <li><b>Mapa das OSCs</b> (Ipea): cadastro público e gratuito que dá visibilidade à organização.</li>
 <li><b>OSCIP</b> (Lei 9.790/1999): qualificação concedida pelo Ministério da Justiça que permite firmar termos de parceria.</li>
 <li><b>CEBAS</b>: certificação para entidades de assistência social, saúde ou educação, que permite a isenção de contribuições previdenciárias.</li>
@@ -804,7 +838,7 @@ guia_page("mrosc",
 <h2>Procedimento de Manifestação de Interesse Social (PMIS)</h2>
 <p>A OSC pode sugerir ao poder público a abertura de um chamamento sobre um tema que ela conhece. É uma forma de pautar a política pública da sua região.</p>""",
   [("Qual a diferença entre termo de fomento e de colaboração?", "No termo de colaboração, a ideia do projeto vem da administração pública. No termo de fomento, a proposta vem da própria OSC. As regras de execução e prestação de contas são parecidas."),
-   ("A OSC pode pagar a equipe com recursos da parceria?", "Sim. O MROSC permite pagar a equipe de trabalho, inclusive encargos, desde que os custos estejam previstos no plano de trabalho e sejam compatíveis com os valores de mercado."),
+   ("A OSC pode pagar a equipe com recursos da parceria?", "Sim. O MROSC permite pagar a equipe de trabalho, inclusive encargos, desde que os custos estejam previstos no plano de trabalho e sejam compatíveis com os valores de mercado. Inclua no orçamento as provisões de <a href=\"/calculadoras/ferias/\">férias</a>, <a href=\"/calculadoras/decimo-terceiro/\">13º</a> e <a href=\"/calculadoras/rescisao/\">verbas rescisórias</a>."),
    ("Emenda parlamentar precisa de chamamento público?", "Não. Parcerias com recursos de emendas parlamentares dispensam o chamamento, mas a OSC continua tendo que cumprir os demais requisitos e prestar contas.")])
 
 guia_page("captacao-de-recursos",
@@ -853,7 +887,7 @@ guia_page("prestacao-de-contas",
 <p>Guarde todos os documentos originais por, no mínimo, 10 anos após a prestação de contas.</p>
 <h2>Contabilidade e transparência</h2>
 <ul>
-<li>A contabilidade deve seguir a norma específica para entidades sem fins lucrativos (ITG 2002). Um contador com experiência no terceiro setor faz diferença.</li>
+<li>A contabilidade deve seguir a norma específica para entidades sem fins lucrativos (ITG 2002), que inclui registrar o trabalho voluntário pelo valor justo (veja a <a href="/calculadoras/trabalho-voluntario/">calculadora do trabalho voluntário</a>). Um contador com experiência no terceiro setor faz diferença.</li>
 <li>Divulgue no site e na sede as parcerias com o poder público: objeto, valor e situação da prestação de contas.</li>
 <li>Publique o balanço anual. Transparência atrai doadores.</li>
 </ul>""",
@@ -876,7 +910,7 @@ guia_page("gestao-e-governanca",
 <h2>Conselho fiscal</h2>
 <p>Se o estatuto prevê um conselho fiscal, ele deve analisar as contas e emitir parecer antes da assembleia. É uma proteção para a diretoria.</p>
 <h2>Voluntariado</h2>
-<p>A Lei 9.608/1998 exige um <b>termo de adesão</b> assinado por cada voluntário, descrevendo a atividade. Isso evita que o trabalho voluntário seja confundido com vínculo de emprego. Despesas do voluntário podem ser reembolsadas, desde que comprovadas.</p>
+<p>A Lei 9.608/1998 exige um <b>termo de adesão</b> assinado por cada voluntário, descrevendo a atividade. Isso evita que o trabalho voluntário seja confundido com vínculo de emprego. Despesas do voluntário podem ser reembolsadas, desde que comprovadas. As horas doadas também devem ser registradas na contabilidade pelo valor justo: use a <a href="/calculadoras/trabalho-voluntario/">calculadora do trabalho voluntário</a>.</p>
 <h2>Proteção de dados (LGPD)</h2>
 <ul>
 <li>Colete só os dados necessários dos beneficiários e doadores.</li>
@@ -923,6 +957,7 @@ write("/osc/", head("Tranx Social – Guias e informações para OSCs",
 <h2 style="font-size:22px;margin:24px 0 4px">Ferramentas</h2>
 <div class="grid"><a class="card" href="/calculadoras/trabalho-voluntario/"><div class="icon">🙌</div><h3>Calculadora do trabalho voluntário</h3><p>Calcule o valor justo das horas voluntárias para registrar na contabilidade, como pede a ITG 2002.</p></a>
 <a class="card" href="/calculadoras/doacao-imposto-de-renda/"><div class="icon">🤝</div><h3>Doação do Imposto de Renda</h3><p>Mostre aos apoiadores quanto do IR eles podem destinar à sua OSC sem custo extra.</p></a>
+<a class="card" href="/calculadoras/rescisao/"><div class="icon">📄</div><h3>Custos da equipe do projeto</h3><p>Férias, 13º e rescisão da equipe CLT precisam estar previstos no orçamento das parcerias. Calcule cada verba.</p></a>
 <a class="card" href="/osc/cadastro-doacao/"><div class="icon">📝</div><h3>Cadastre sua OSC na lista de doação</h3><p>OSCs com projeto aprovado no conselho da criança ou do idoso podem aparecer como sugestão para quem doa parte do IR.</p></a></div>
 <article class="content">
 <h2>Checklist rápido: sua OSC está pronta para captar recursos?</h2>

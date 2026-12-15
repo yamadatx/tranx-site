@@ -339,6 +339,7 @@ calc_page("decimo-terceiro",
 <ul><li><b>1ª parcela</b>: até 30 de novembro. É metade do valor bruto, sem nenhum desconto.</li>
 <li><b>2ª parcela</b>: até 20 de dezembro. É o restante, já com os descontos de INSS e IR sobre o valor total.</li></ul>
 <p>Por isso a 2ª parcela costuma ser menor que a primeira.</p>
+<p><b>Em 2026, o dia 20 de dezembro cai num domingo.</b> Quando o prazo cai em fim de semana, o pagamento deve ser antecipado para o último dia útil antes dele, ou seja, a 2ª parcela sai até sexta-feira, 18 de dezembro.</p>
 <h3>Exemplo</h3>
 <p>Com salário de R$ 2.800 e 12 meses trabalhados, a 1ª parcela é de R$ 1.400. Na 2ª, são descontados R$ 227,69 de INSS, e o IR fica zerado pela isenção de 2026.</p>""",
   [("Quem trabalhou menos de um ano recebe 13º?", "Sim, proporcional. Cada mês com 15 dias ou mais trabalhados vale 1/12 do salário."),

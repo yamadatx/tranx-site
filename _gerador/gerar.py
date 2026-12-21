@@ -5,6 +5,10 @@ SITE = "https://tranx.com.br"
 # enquanto o AdSense revisa o site, porque são quase iguais entre si. Mude para True depois
 # da aprovação, quando cada página tiver texto próprio.
 INDEXAR_VALORES = False
+# Links das tabelas para as páginas por valor. Ficam desligados enquanto o AdSense revisa o site,
+# porque a recusa de 21/12/2026 foi por "conteúdo de baixo valor" e essas 69 páginas são quase iguais.
+# As tabelas continuam com os valores; só o link some. Ligue junto com INDEXAR_VALORES.
+LINKAR_VALORES = False
 BRAND = 'TRAN<span>X</span>'
 # Versão dos arquivos CSS/JS: muda sozinha quando eles mudam, para o navegador não usar a cópia antiga.
 import hashlib as _h, pathlib as _p
@@ -162,7 +166,8 @@ def _saque_aniv(s):
 
 def _tabela_valores(slug):
     """Tabela com os valores mais buscados, na própria página da calculadora (que é indexada)."""
-    def lk(x): return f'<a href="/calculadoras/{slug}/{x}/">{_brl0(float(x))}</a>'
+    def lk(x): return f'<a href="/calculadoras/{slug}/{x}/">{_brl0(float(x))}</a>' if LINKAR_VALORES else _brl0(float(x))
+    clique = (lambda t: " " + t) if LINKAR_VALORES else (lambda t: " Use a calculadora acima para o seu caso.")
     if slug == "salario-liquido":
         tit = "Tabela de salário líquido 2026 por valor"
         cab = ["Salário bruto", "INSS", "Imposto de Renda", "Salário líquido"]
@@ -170,7 +175,7 @@ def _tabela_valores(slug):
         for x in SALARIOS:
             b = float(x); i = _inss(b); r = _irrf(b, i)[0]
             rows.append([lk(x), _brl(i), _brl(r), f"<b>{_brl(b - i - r)}</b>"])
-        nota = "Sem dependentes e sem outros descontos. Clique no salário para ver o cálculo com dependentes."
+        nota = "Sem dependentes e sem outros descontos." + clique("Clique no salário para ver o cálculo com dependentes.")
     elif slug == "ferias":
         tit = "Tabela de férias 2026 por salário"
         cab = ["Salário", "Férias + 1/3 (bruto)", "Líquido (30 dias)", "Líquido vendendo 10 dias"]
@@ -178,7 +183,7 @@ def _tabela_valores(slug):
         for x in SALARIOS:
             br, lq, lq20 = _ferias_val(float(x))
             rows.append([lk(x), _brl(br), f"<b>{_brl(lq)}</b>", _brl(lq20)])
-        nota = "Sem dependentes e sem médias de horas extras. Clique no salário para ver o cálculo passo a passo."
+        nota = "Sem dependentes e sem médias de horas extras." + clique("Clique no salário para ver o cálculo passo a passo.")
     elif slug == "decimo-terceiro":
         tit = "Tabela do 13º salário 2026 por valor"
         cab = ["Salário", "1ª parcela", "2ª parcela", "13º líquido total"]
@@ -186,7 +191,7 @@ def _tabela_valores(slug):
         for x in SALARIOS:
             p1, p2, lq = _decimo_val(float(x))
             rows.append([lk(x), _brl(p1), _brl(p2), f"<b>{_brl(lq)}</b>"])
-        nota = "Para quem trabalhou os 12 meses, sem dependentes. Clique no salário para ver o valor proporcional e com dependentes."
+        nota = "Para quem trabalhou os 12 meses, sem dependentes." + clique("Clique no salário para ver o valor proporcional e com dependentes.")
     elif slug == "fgts":
         tit = "Tabela do saque-aniversário do FGTS por saldo"
         cab = ["Saldo no FGTS", "Alíquota", "Parcela adicional", "Valor do saque"]
@@ -1016,12 +1021,24 @@ for s_, *_ in CALCS[:7]:  # só os endereços antigos
 write("/sobre/", head("Sobre e contato – Tranx", "Conheça a Tranx e fale conosco.", "/sobre/") +
 """<main class="container"><section class="hero"><h1>Sobre a Tranx</h1></section>
 <article class="content">
-<p>A Tranx une tecnologia, inteligência artificial e impacto social. Nas Tranx Calculadoras, oferecemos ferramentas gratuitas para ajudar trabalhadores e profissionais autônomos a entender seus direitos e planejar suas finanças. As calculadoras seguem a legislação trabalhista e tributária brasileira e são revisadas sempre que as tabelas oficiais mudam.</p>
-<p>Os resultados são estimativas e não substituem a orientação de um contador ou advogado.</p>
+<p>A Tranx une tecnologia, inteligência artificial e impacto social. O site reúne três frentes: calculadoras trabalhistas e financeiras gratuitas, guias para organizações da sociedade civil (a Tranx Social) e a consultoria da Tranx para empresas.</p>
+<h2>Tranx Calculadoras</h2>
+<p>São """ + str(len(CALCS)) + """ calculadoras gratuitas para trabalhadores, profissionais autônomos e famílias: salário líquido, rescisão, férias, 13º salário, CLT x PJ, hora extra, seguro-desemprego, FGTS, IPVA, imposto sobre dividendos, doação do Imposto de Renda e outras. Cada calculadora traz, além da conta, a explicação da regra e as perguntas mais comuns sobre o tema.</p>
+<p>Os cálculos são feitos no seu navegador e os valores que você digita não são guardados. Veja os detalhes na <a href="/privacidade/">política de privacidade</a>.</p>
+<h2>De onde vêm os números</h2>
+<p>As contas seguem a legislação trabalhista e tributária brasileira e as tabelas oficiais em vigor: a tabela do INSS publicada pelo Ministério da Previdência e pelo Ministério da Fazenda, a tabela do Imposto de Renda da Receita Federal (com a redução da Lei 15.270/2025), a CLT e as regras do FGTS e do seguro-desemprego. Quando uma página cita uma lei ou uma notícia oficial, o link para a fonte fica no próprio texto.</p>
+<p>As tabelas são atualizadas todo ano em janeiro e sempre que o governo publica uma mudança. Cada alteração no site passa por uma revisão do código e da matemática antes de ser publicada.</p>
+<p>Os resultados são estimativas e podem ser diferentes do holerite ou da rescisão por causa de acordos coletivos, médias, faltas e benefícios. Eles não substituem a orientação de um contador, advogado ou do órgão responsável.</p>
+<h2>Tranx Social</h2>
+<p>A <a href="/osc/">Tranx Social</a> publica guias gratuitos para associações, fundações e outras organizações da sociedade civil: regularização, captação de recursos, parcerias pelo MROSC, prestação de contas, gestão e governança e ferramentas digitais gratuitas. A Tranx também mantém uma lista de OSCs com projetos aprovados nos conselhos de direitos, para quem quer destinar parte do Imposto de Renda.</p>
 <h2>Consultoria em IA e processos</h2>
 <p>Para empresas, a Tranx oferece diagnóstico de oportunidades de automação com inteligência artificial, mapeamento e redesenho de processos e orientação em governança de IA e segurança da informação (ISO 42001 e ISO 27001). Escreva para o e-mail abaixo e conte o seu desafio.</p>
+<h2>Anúncios</h2>
+<p>O site é gratuito e se mantém com anúncios do Google AdSense. Os anúncios são escolhidos pelo Google e não influenciam os cálculos nem os textos.</p>
+<h2>Correções</h2>
+<p>Se você encontrar um valor errado ou uma regra desatualizada, escreva para o e-mail abaixo com a página e o exemplo. Conferimos a regra na fonte oficial e corrigimos a página.</p>
 <h2>Contato</h2>
-<p>Encontrou um erro ou tem uma sugestão de calculadora? Escreva para <a href="mailto:contato@tranx.com.br">contato@tranx.com.br</a>.</p>
+<p>Dúvidas, sugestões de calculadora, correções ou consultoria: escreva para <a href="mailto:contato@tranx.com.br">contato@tranx.com.br</a>.</p>
 </article></main>
 """ + FOOT)
 

@@ -214,6 +214,38 @@ def guias_osc(lista):
     cards = "".join(f'<a class="card" href="/osc/guias/{s}/"><div class="icon">{i}</div><h3>{n}</h3><p>{d}</p></a>' for s, i, n, d in GUIAS if s in lista)
     return f'<section class="related"><h2>Guias para OSCs</h2><div class="grid" style="padding:0">{cards}</div></section>'
 
+# ---------------- Fontes oficiais e data da conferência ----------------
+# CONFERIDO é a data da última revisão das regras e dos valores. Só mude depois de revisar de novo.
+CONFERIDO = "22/12/2026"
+_PL = "https://www.planalto.gov.br/ccivil_03/"
+_CLT = ("CLT (Decreto-Lei 5.452/1943)", _PL + "decreto-lei/del5452compilado.htm")
+_F_INSS = ("INSS: tabela de contribuição mensal de 2026", "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal")
+_F_IR = ("Receita Federal: tabelas do Imposto de Renda de 2026", "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026")
+_L15270 = ("Lei 15.270/2025 (isenção até R$ 5 mil e imposto mínimo)", _PL + "_ato2023-2026/2025/lei/l15270.htm")
+_L8036 = ("Lei 8.036/1990 (FGTS)", _PL + "leis/L8036compilada.htm")
+_L7998 = ("Lei 7.998/1990 (seguro-desemprego)", _PL + "leis/L7998compilado.htm")
+_MINIMO = ("Agência Brasil: salário mínimo será de R$ 1.743 em 2027", "https://agenciabrasil.ebc.com.br/radioagencia-nacional/politica/audio/2026-12/salario-minimo-sera-de-r-1743-em-2027")
+FONTES = {
+  "salario-liquido": [_F_INSS, _F_IR, _L15270],
+  "rescisao": [_CLT, ("Lei 12.506/2011 (aviso prévio proporcional)", _PL + "_ato2011-2014/2011/lei/l12506.htm"), _L8036, _F_INSS, _F_IR],
+  "ferias": [_CLT, _F_INSS, _F_IR],
+  "decimo-terceiro": [("Lei 4.090/1962 (criação do 13º)", _PL + "leis/l4090.htm"), ("Lei 4.749/1965 (prazos das parcelas)", _PL + "leis/l4749.htm"), _F_INSS, _F_IR],
+  "clt-x-pj": [("Lei Complementar 123/2006 (Simples Nacional)", _PL + "leis/lcp/lcp123.htm"), ("Lei Complementar 238/2026 (limite do MEI)", _PL + "leis/lcp/lcp238.htm"), _F_INSS, _F_IR],
+  "juros-compostos": [("Lei 11.033/2004 (IR sobre aplicações)", _PL + "_ato2004-2006/2004/lei/l11033compilado.htm"), ("Lei 15.588/2026 (LCI e LCA a partir de 2027)", _PL + "_ato2023-2026/2026/lei/l15588.htm")],
+  "doacao-imposto-de-renda": [("Ministério dos Direitos Humanos: como destinar até 6% do IR", "https://www.gov.br/mdh/pt-br/assuntos/noticias/2025/abril/contribuinte-pode-reverter-ate-6-do-ir-para-fundos-dos-direitos-das-pessoas-idosas-e-da-crianca-e-do-adolescente-saiba-como-fazer")],
+  "hora-extra": [("Emenda Constitucional 141", _PL + "constituicao/emendas/emc/emc141.htm"), _CLT],
+  "cashback-cbs": [("Lei Complementar 214/2025", _PL + "leis/lcp/lcp214.htm"), ("Decreto 12.955/2026", _PL + "_ato2023-2026/2026/decreto/d12955.htm"), _MINIMO],
+  "seguro-desemprego": [("Ministério do Trabalho: tabela do seguro-desemprego de 2026", "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/janeiro/mte-reajusta-valores-do-beneficio-seguro-desemprego"), _L7998],
+  "fgts": [_L8036],
+  "ipva": [("São Paulo: Secretaria da Fazenda", "https://www.sfp.sp.gov.br/sefaz/noticias/tabela_de_valores_dos_veiculos_para_calculo_do_ipva_2027"), ("Minas Gerais: Secretaria de Fazenda", "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.15_IPVA_2027/"), ("Rio de Janeiro: Secretaria de Fazenda", "https://portal.fazenda.rj.gov.br/noticias/governo-do-estado-publica-calendario-de-pagamento-do-ipva-2027/"), ("Rio Grande do Sul: Secretaria da Fazenda", "https://fazenda.rs.gov.br/ipva-2027-pagamento-inicia-nesta-quarta-feira-16-12-com-estreia-do-pix-automatico-e-descontos-de-ate-26-21"), ("Paraná: Secretaria da Fazenda", "https://www.fazenda.pr.gov.br/Noticia/Estado-divulga-calendario-de-vencimentos-do-IPVA-2027-confira-datas"), ("Espírito Santo: Secretaria da Fazenda", "https://sefaz.es.gov.br/ipva-2027-pagamento-comeca-em-abril-com-desconto-de-15-a-vista-e-parcelamento-em-ate-seis-vezes"), ("Santa Catarina: Secretaria da Fazenda", "https://www.sef.sc.gov.br/")],
+  "salario-minimo-2027": [_MINIMO, _F_INSS],
+  "dividendos": [_L15270],
+  "trabalho-voluntario": [("Conselho Federal de Contabilidade: ITG 2002 (R1)", "https://www1.cfc.org.br/sisweb/SRE/docs/ITG2002(R1).pdf"), ("Lei 9.608/1998 (serviço voluntário)", _PL + "leis/l9608.htm")],
+}
+def fontes_html(slug):
+    itens = "".join(f'<li><a href="{u}" rel="noopener" target="_blank">{html.escape(n)}</a></li>' for n, u in FONTES[slug])
+    return f'<h2>Fontes oficiais</h2>\n<ul>{itens}</ul>\n<p><small>Página revisada em {CONFERIDO}. Achou algo desatualizado? <a href="/sobre/">Avise a Tranx</a>.</small></p>'
+
 def calc_page(slug, title, h1, desc, intro, form, article, faq, guias=None):
     path = f"/calculadoras/{slug}/"
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -243,6 +275,7 @@ def calc_page(slug, title, h1, desc, intro, form, article, faq, guias=None):
 {article}
 <h2>Perguntas frequentes</h2>
 {faq_html}
+{fontes_html(slug)}
 </article>
 {por_valor}
 {guias_osc(guias)}{related(slug)}
@@ -363,7 +396,9 @@ calc_page("cashback-cbs",
 <p>Vale para o que for consumido a partir de janeiro de 2027. Produtos sujeitos ao Imposto Seletivo ficam de fora. O desconto nas contas vale para uma conta de cada serviço na casa da família (no celular há exceção). Os detalhes estão no <a href="{D12955}" rel="noopener" target="_blank">Decreto 12.955/2026</a>, e a Receita Federal ainda pode definir limites de acordo com a renda.</p>
 <h2>Como fazemos a estimativa</h2>
 <p>A CBS já vem dentro do preço. Calculamos a parte dela como <b>valor × alíquota ÷ (100% + alíquota)</b> e aplicamos o percentual de devolução. O Senado fixou em 10,5% a <a href="{CBS_SENADO}" rel="noopener" target="_blank">alíquota de referência de 2027</a>; com a redução de 0,1 ponto prevista para o período, usamos 10,4%.</p>
-<p>O resultado é um <b>teto aproximado</b>: ICMS e ISS que estão no preço não entram na base da CBS, e produtos com alíquota reduzida devolvem menos. O valor real aparece no extrato da devolução.</p>""",
+<p>O resultado é um <b>teto aproximado</b>: ICMS e ISS que estão no preço não entram na base da CBS, e produtos com alíquota reduzida devolvem menos. O valor real aparece no extrato da devolução.</p>
+<h3>Exemplo</h3>
+<p>Uma família de 3 pessoas com renda de R$ 1.600 gasta por mês R$ 120 de luz, R$ 70 de água, R$ 110 de gás, R$ 100 de telefone e R$ 500 em outras compras. A devolução estimada é de até R$ 47,09 por mês.</p>""",
   [("Preciso fazer algum cadastro para o cashback?", "Não há inscrição separada: quem está no CadÚnico e cumpre os requisitos é incluído automaticamente, e pode pedir para sair."),
    ("Quando começa o cashback?", "A devolução da CBS vale para o consumo a partir de janeiro de 2027. A parte do IBS começa em 2029."),
    ("Quando o dinheiro cai na conta?", "O decreto prevê pagamento até o dia 25 do mês seguinte ao período de apuração, que pode ser mensal ou trimestral. Nas contas de luz, água, gás encanado e telefone, o valor vem como desconto."),
@@ -396,7 +431,9 @@ calc_page("rescisao",
 <h3>Quais verbas têm desconto</h3>
 <p>INSS e Imposto de Renda incidem sobre o saldo de salário e sobre o 13º. Aviso prévio indenizado e férias indenizadas não têm desconto de INSS nem de IR.</p>
 <h3>Prazo de pagamento</h3>
-<p>A empresa tem até 10 dias corridos após o fim do contrato para pagar a rescisão. Se atrasar, deve pagar uma multa de um salário ao trabalhador (art. 477 da CLT).</p>""",
+<p>A empresa tem até 10 dias corridos após o fim do contrato para pagar a rescisão. Se atrasar, deve pagar uma multa de um salário ao trabalhador (art. 477 da CLT).</p>
+<h3>Exemplo</h3>
+<p>Salário de R$ 3.000, contrato de 1º de março de 2024 a 31 de agosto de 2026, demissão sem justa causa e aviso indenizado. O aviso é de 36 dias (30 + 3 por ano completo) e vale R$ 3.600. Somam-se R$ 3.000 de saldo de salário, R$ 2.250 de 13º (9/12) e R$ 2.333,33 de férias proporcionais com 1/3 (7/12). O INSS desconta R$ 426,79. A rescisão líquida fica em R$ 10.756,54, sem contar o FGTS e a multa de 40%.</p>""",
   [("Quanto recebo se pedir demissão?", "Você recebe saldo de salário, 13º proporcional, férias proporcionais e vencidas com 1/3. Não tem multa do FGTS, saque do FGTS nem seguro-desemprego. Se não cumprir o aviso prévio, a empresa pode descontar um salário."),
    ("Como funciona o acordo de demissão?", "No acordo previsto no art. 484-A da CLT, o trabalhador recebe metade do aviso prévio indenizado, multa de 20% do FGTS e pode sacar 80% do saldo. Não tem direito ao seguro-desemprego."),
    ("A multa de 40% do FGTS vem na rescisão?", "Não. A multa é depositada pela empresa na conta do FGTS, e você saca pelo app FGTS ou pela Caixa junto com o saldo."),
@@ -469,7 +506,9 @@ calc_page("clt-x-pj",
 <h3>Regra prática</h3>
 <p>Em geral, uma proposta PJ só compensa se for de 40% a 60% maior que o salário CLT, dependendo dos benefícios. Lembre também do que não entra na conta: seguro-desemprego, estabilidade e aposentadoria pelo salário cheio.</p>
 <h3>Fator R e Anexo III</h3>
-<p>Muitas atividades de serviço (como TI e consultoria) podem pagar 6% no Simples Nacional pelo Anexo III, desde que a folha de pagamento, incluindo o pró-labore, seja de pelo menos 28% do faturamento (fator R). Caso contrário, a alíquota inicial é de 15,5% (Anexo V). Confirme com um contador.</p>""",
+<p>Muitas atividades de serviço (como TI e consultoria) podem pagar 6% no Simples Nacional pelo Anexo III, desde que a folha de pagamento, incluindo o pró-labore, seja de pelo menos 28% do faturamento (fator R). Caso contrário, a alíquota inicial é de 15,5% (Anexo V). Confirme com um contador.</p>
+<h3>Exemplo</h3>
+<p>Salário CLT de R$ 6.000 com R$ 800 de benefícios, contra uma proposta PJ de R$ 9.000 com imposto de 6% e contador de R$ 200. A CLT soma R$ 81.721,16 no ano e o PJ, R$ 96.980,28. A proposta PJ só empataria com a CLT em R$ 7.647,24 por mês.</p>""",
   [("Quanto a mais o PJ precisa ganhar para valer a pena?", "Como regra geral, de 40% a 60% a mais que o salário CLT bruto. A calculadora mostra o valor exato que empata com a sua proposta CLT."),
    ("PJ tem direito a férias e 13º?", "Não por lei. Alguns contratos PJ incluem um recesso remunerado, mas isso é negociado."),
    ("Qual o imposto de um PJ no Simples Nacional?", "Depende da atividade e do faturamento. Serviços no Anexo III começam em 6%. No Anexo V, começam em 15,5%."),
@@ -491,6 +530,8 @@ calc_page("juros-compostos",
 <p>Montante = Capital × (1 + taxa)<sup>tempo</sup>. Com aportes mensais, cada aporte também passa a render a partir do mês em que é feito.</p>
 <h3>Taxa anual ou mensal</h3>
 <p>Uma taxa de 12% ao ano não equivale a 1% ao mês. A taxa mensal equivalente é (1 + 0,12)<sup>1/12</sup> − 1 ≈ 0,949%. A calculadora faz essa conversão automaticamente.</p>
+<h3>Exemplo</h3>
+<p>Com R$ 1.000 iniciais e R$ 300 por mês, a 10% ao ano, o saldo depois de 10 anos é de R$ 62.552,90, sendo R$ 37.000 investidos.</p>
 <h3>Atenção ao Imposto de Renda</h3>
 <p>Em investimentos como CDB e Tesouro Direto, o IR incide sobre o rendimento no resgate, de 22,5% a 15% conforme o prazo. A poupança é isenta para pessoa física. LCI e LCA emitidas e pagas até 31 de dezembro de 2026 também continuam isentas; as emitidas a partir de 2027 pagam 5% de IR na fonte sobre o rendimento, pela <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm" rel="noopener" target="_blank">Lei 15.588/2026</a>. A simulação mostra o valor bruto.</p>""",
   [("Qual a diferença entre juros simples e compostos?", "Nos juros simples, os juros incidem só sobre o valor inicial. Nos compostos, incidem sobre o saldo acumulado, incluindo os juros anteriores."),
@@ -513,6 +554,8 @@ calc_page("doacao-imposto-de-renda",
 <p>O limite de 6% vale para a soma das duas formas. Doar até 31 de dezembro tem uma vantagem: você escolhe a organização ou o fundo do seu município e pode doar os 6% para uma só causa.</p>
 <h3>Quem pode doar</h3>
 <p>Qualquer pessoa que faça a declaração no modelo completo. Quem usa o desconto simplificado não pode abater doações.</p>
+<h3>Exemplo</h3>
+<p>Quem tem R$ 8.000 de imposto devido no ano pode destinar até R$ 480 (6%). Na declaração, seriam até R$ 240 para a criança e o adolescente e até R$ 240 para a pessoa idosa.</p>
 <h2>OSCs com projetos para receber sua doação</h2>
 <p>Organizações cadastradas e conferidas pela Tranx, com projeto aprovado no conselho de direitos. A doação é feita ao fundo indicado, citando o projeto. Confirme os dados com a OSC antes de doar.</p>
 <div id="lista-oscs" class="osc-lista"><p class="osc-vazio">Carregando a lista…</p></div>
@@ -544,6 +587,8 @@ calc_page("seguro-desemprego",
 <tr><td>De R$ 2.222,18 a R$ 3.703,99</td><td>R$ 1.777,74 + 50% do que passar de R$ 2.222,17</td></tr>
 <tr><td>Acima de R$ 3.703,99</td><td>R$ 2.518,65 (teto)</td></tr></table>
 <p>Nenhuma parcela pode ser menor que o salário mínimo, de R$ 1.621 em 2026. A tabela vale desde 11 de janeiro de 2026 e deve ser reajustada de novo em janeiro de 2027.</p>
+<h3>Exemplo</h3>
+<p>Quem tinha média de R$ 2.800 recebe R$ 1.777,74 mais metade do que passa de R$ 2.222,17, ou seja, R$ 2.066,66 por parcela. Com 18 meses de carteira, na 1ª solicitação, são 4 parcelas, no total de R$ 8.266,64.</p>
 <h3>Quantas parcelas você recebe</h3>
 <table><tr><th>Solicitação</th><th>Carência mínima</th><th>3 parcelas</th><th>4 parcelas</th><th>5 parcelas</th></tr>
 <tr><td>1ª</td><td>12 meses nos últimos 18</td><td>–</td><td>12 a 23 meses</td><td>24 meses ou mais</td></tr>
@@ -582,6 +627,8 @@ calc_page("fgts",
 <tr><td>R$ 10.000,01 a R$ 15.000</td><td>15%</td><td>R$ 1.150</td></tr>
 <tr><td>R$ 15.000,01 a R$ 20.000</td><td>10%</td><td>R$ 1.900</td></tr>
 <tr><td>Acima de R$ 20.000</td><td>5%</td><td>R$ 2.900</td></tr></table>
+<h3>Exemplo</h3>
+<p>Com saldo de R$ 8.000, o saque-aniversário é de 20% (R$ 1.600) mais a parcela adicional de R$ 650, no total de R$ 2.250. Na demissão sem justa causa, a multa de 40% sobre R$ 8.000 seria de R$ 3.200.</p>
 <h3>Atenção antes de aderir ao saque-aniversário</h3>
 <p>Quem adere e é demitido recebe só a multa de 40%: o saldo fica preso na conta. Para voltar ao saque-rescisão é preciso pedir e esperar 25 meses.</p>""",
   [("Quanto a empresa deposita de FGTS?", "8% do salário bruto todo mês, mais 8% sobre o 13º e sobre as férias com 1/3. Para jovem aprendiz, o depósito é de 2%."),
@@ -596,21 +643,26 @@ calc_page("ipva",
   "Calcule o IPVA 2027 do seu carro pelo valor da tabela Fipe e pela alíquota do seu estado. Veja o valor à vista com desconto e o valor de cada parcela.",
   "Informe o valor do carro na tabela Fipe e o seu estado para estimar o IPVA 2027, à vista com desconto ou parcelado.",
   f("valor", "Valor do veículo na tabela Fipe (R$)", "Ex.: 65.000,00", "O estado usa o valor venal, que costuma seguir a Fipe de setembro a novembro.") +
-  sel("uf", "Estado", [("4", "São Paulo (4%)", " selected"), ("4", "Minas Gerais (4%)", ""), ("4", "Rio de Janeiro (4%, gasolina ou flex)", ""), ("3", "Rio Grande do Sul (3%)", ""), ("2", "Santa Catarina (2%)", ""), ("2", "Espírito Santo (2%)", ""), ("1.9", "Paraná (1,9%)", ""), ("0", "Outro estado (informe a alíquota)", "")], "Alíquotas de carros de passeio vigentes em 2026.") +
+  sel("uf", "Estado", [("4", "São Paulo (4%)", " selected"), ("4", "Minas Gerais (4%)", ""), ("4", "Rio de Janeiro (4%, gasolina ou flex)", ""), ("3", "Rio Grande do Sul (3%)", ""), ("2", "Santa Catarina (2%)", ""), ("2", "Espírito Santo (2%)", ""), ("1.9", "Paraná (1,9%)", ""), ("0", "Outro estado (informe a alíquota)", "")], "Alíquotas de carros de passeio em 2027.") +
   f("aliquota", "Alíquota (%)", "Opcional", "Preencha se o seu estado não está na lista ou se a alíquota mudou.") +
   '<div class="row2">' + f("desconto", "Desconto à vista (%)", "Ex.: 3", "Veja no site da Sefaz.") + f("parcelas", "Número de parcelas", "Ex.: 5", "", "number", 'min="1" max="12" step="1"') + "</div>",
   """<h2>Como é calculado o IPVA</h2>
 <p>O IPVA é um imposto estadual. A conta é simples: valor venal do veículo × alíquota do estado. O valor venal é definido pela Secretaria da Fazenda, em geral com base na tabela Fipe.</p>
-<h3>Alíquotas para carros de passeio</h3>
-<table><tr><th>Estado</th><th>Alíquota em 2026</th></tr>
-<tr><td>São Paulo</td><td>4%</td></tr><tr><td>Minas Gerais</td><td>4%</td></tr><tr><td>Rio de Janeiro</td><td>4% (gasolina ou flex)</td></tr>
-<tr><td>Rio Grande do Sul</td><td>3%</td></tr><tr><td>Santa Catarina</td><td>2%</td></tr><tr><td>Espírito Santo</td><td>2%</td></tr><tr><td>Paraná</td><td>1,9%</td></tr></table>
-<p>Outros estados têm alíquotas entre 1% e 3,75%, que podem variar com o combustível, a potência ou o valor do carro. Confirme a alíquota de 2027 no site da Secretaria da Fazenda do seu estado.</p>
-<h3>À vista ou parcelado</h3>
-<p>Os estados costumam dar desconto para quem paga em cota única em janeiro, e alguns dão desconto extra a bons motoristas. O parcelamento é feito em geral em 3 a 5 vezes, sem juros, a partir de janeiro.</p>
+<h3>IPVA 2027 por estado (carros de passeio)</h3>
+<div style="overflow-x:auto"><table><tr><th>Estado</th><th>Alíquota</th><th>Desconto à vista</th><th>Parcelas</th><th>Começa em</th></tr>
+<tr><td>São Paulo</td><td>4%</td><td>3% em janeiro</td><td>até 5</td><td>11 de janeiro</td></tr>
+<tr><td>Minas Gerais</td><td>4%</td><td>3%, mais 3% para bom pagador</td><td>3</td><td>15 de fevereiro</td></tr>
+<tr><td>Rio de Janeiro</td><td>4% (flex)</td><td>3%</td><td>3</td><td>19 de janeiro</td></tr>
+<tr><td>Rio Grande do Sul</td><td>3%</td><td>3% até 29 de janeiro, 2% em fevereiro e 1% em março</td><td>6</td><td>16 de dezembro de 2026</td></tr>
+<tr><td>Paraná</td><td>1,9%</td><td>6%</td><td>até 5</td><td>12 de janeiro</td></tr>
+<tr><td>Santa Catarina</td><td>2%</td><td>Confira na Secretaria da Fazenda</td><td>3</td><td>10 de janeiro (domingo)</td></tr>
+<tr><td>Espírito Santo</td><td>2%</td><td>15%</td><td>até 6</td><td>1º de abril</td></tr></table></div>
+<p>A data de cada carro depende do final da placa. Os dados do Rio de Janeiro e de Santa Catarina são os divulgados pela imprensa em dezembro de 2026: confirme na secretaria antes de pagar. Nos outros estados, a alíquota fica em geral entre 2% e 4% e pode variar com o combustível, a potência ou o valor do carro, segundo o <a href="https://www.fazenda.pr.gov.br/Noticia/Com-19-Parana-tera-IPVA-mais-barato-do-Brasil-veja-tabela-dos-outros-estados" rel="noopener" target="_blank">levantamento do governo do Paraná</a> de agosto de 2025. Confirme no site da Secretaria da Fazenda do seu estado.</p>
+<h3>Exemplo</h3>
+<p>Um carro de R$ 65.000 em São Paulo paga R$ 2.600 de IPVA (4%). À vista em janeiro, com 3% de desconto, são R$ 2.522. Em 5 parcelas, R$ 520 cada.</p>
 <h3>Isenções</h3>
 <p>Carros antigos (em muitos estados, com mais de 20 anos), veículos de pessoas com deficiência e táxis podem ser isentos. As regras variam por estado.</p>""",
-  [("Quando o IPVA 2027 começa a ser pago?", "Na maioria dos estados, a partir de janeiro de 2027, com a cota única ou a primeira parcela. As datas dependem do final da placa."),
+  [("Quando o IPVA 2027 começa a ser pago?", "Na maioria dos estados, em janeiro de 2027. No Rio Grande do Sul, o pagamento abriu em 16 de dezembro de 2026. Em Minas Gerais começa em 15 de fevereiro, e no Espírito Santo, em abril. As datas dependem do final da placa."),
    ("Por que o IPVA de 2027 pode ser menor?", "Porque o valor venal acompanha a tabela Fipe, e a maioria dos carros usados perde valor de um ano para o outro."),
    ("O IPVA de carro elétrico é cobrado?", "Depende do estado. Alguns isentam ou reduzem a alíquota de elétricos e híbridos, outros cobram como qualquer carro."),
    ("O que acontece se eu não pagar o IPVA?", "Há multa e juros, o licenciamento fica bloqueado e o carro pode ser apreendido numa fiscalização.")])
@@ -635,6 +687,8 @@ calc_page("salario-minimo-2027",
 <tr><td>INSS do autônomo, plano simplificado (11%)</td><td>R$ 178,31</td><td>R$ 191,73</td></tr>
 <tr><td>INSS do autônomo, plano normal (20% do mínimo)</td><td>R$ 324,20</td><td>R$ 348,60</td></tr></table>
 <p>O abono salarial do PIS/Pasep também acompanha o salário mínimo: quem tem direito ao valor integral recebe um salário mínimo do ano do pagamento.</p>
+<h3>Exemplo</h3>
+<p>Quem recebe 1,5 salário mínimo passa de R$ 2.431,50 para R$ 2.614,50, um aumento de R$ 183 por mês.</p>
 <h3>Como o reajuste é calculado</h3>
 <p>A regra soma a inflação de 12 meses até novembro (INPC de 4,89% em 2026) ao crescimento do PIB de dois anos antes, com o ganho real limitado pelo arcabouço fiscal a 2,5%. A conta é R$ 1.621 × 1,0489 × 1,025, o que dá cerca de R$ 1.743.</p>""",
   [("Qual será o salário mínimo em 2027?", "R$ 1.743, valor confirmado pelo governo federal em 18 de dezembro de 2026. Ele passa a valer em 1º de janeiro de 2027, com a publicação do decreto."),
@@ -664,6 +718,8 @@ calc_page("dividendos",
 <tr><td>De R$ 600 mil a R$ 1,2 milhão</td><td>Renda ÷ 60.000 − 10 (de 0% a 10%)</td></tr>
 <tr><td>R$ 1,2 milhão ou mais</td><td>10%</td></tr></table>
 <p>Do imposto mínimo se descontam o IR já pago na declaração, o retido na fonte e a retenção de 10% sobre os dividendos. Só a diferença é paga, na declaração de 2027 (ano-base 2026).</p>
+<h3>Exemplo</h3>
+<p>Quem recebe R$ 80.000 por mês em dividendos de uma única empresa, sem outra renda, tem R$ 8.000 retidos por mês (R$ 96.000 no ano). A renda anual é de R$ 960.000, e a alíquota mínima é de 6%, ou R$ 57.600. A diferença de R$ 38.400 é compensada ou restituída na declaração.</p>
 <h3>O que fica de fora</h3>
 <p>Não entram na conta do imposto mínimo, entre outros: poupança, LCI, LCA, CRI, CRA, fundos imobiliários com 100 cotistas ou mais, ganho de capital, heranças e doações. Dividendos de lucros apurados até 2025, com distribuição aprovada até 31/12/2025, também ficam fora, se pagos nos termos aprovados.</p>
 <h3>O redutor</h3>
@@ -689,6 +745,8 @@ calc_page("trabalho-voluntario",
 <ul><li><b>Pelo valor de mercado</b>: quanto a OSC pagaria a um profissional autônomo pela mesma atividade (por exemplo, a hora de um contador, professor ou psicólogo).</li>
 <li><b>Pelo salário</b>: salário de mercado da função ÷ o divisor da jornada semanal (pela conta usual, 220 para 44 horas, 210 para 42 horas e 200 para 40 horas). Nesse caso, pode-se somar os encargos que a OSC teria (13º, férias com 1/3, FGTS e, se não tiver imunidade, INSS patronal).</li></ul>
 <p>Use fontes que possam ser comprovadas, como tabelas de conselhos profissionais, pesquisas salariais ou orçamentos, e guarde-as junto com o controle de horas.</p>
+<h3>Exemplo</h3>
+<p>Voluntários que doam 40 horas por mês numa atividade que custaria R$ 25 a hora geram R$ 1.000 por mês, ou R$ 12.000 em um ano.</p>
 <h3>Como contabilizar</h3>
 <table><tr><th>Lançamento</th><th>Conta</th></tr>
 <tr><td>Débito</td><td>Despesa com trabalho voluntário (por atividade ou projeto)</td></tr>
@@ -1128,7 +1186,7 @@ write("/sobre/", head("Sobre e contato – Tranx", "Conheça a Tranx e fale cono
 <p>São """ + str(len(CALCS)) + """ calculadoras gratuitas para trabalhadores, profissionais autônomos e famílias: salário líquido, rescisão, férias, 13º salário, CLT x PJ, hora extra, seguro-desemprego, FGTS, IPVA, imposto sobre dividendos, doação do Imposto de Renda e outras. Cada calculadora traz, além da conta, a explicação da regra e as perguntas mais comuns sobre o tema.</p>
 <p>Os cálculos são feitos no seu navegador e os valores que você digita não são guardados. Veja os detalhes na <a href="/privacidade/">política de privacidade</a>.</p>
 <h2>De onde vêm os números</h2>
-<p>As contas seguem a legislação trabalhista e tributária brasileira e as tabelas oficiais em vigor: a tabela do INSS publicada pelo Ministério da Previdência e pelo Ministério da Fazenda, a tabela do Imposto de Renda da Receita Federal (com a redução da Lei 15.270/2025), a CLT e as regras do FGTS e do seguro-desemprego. Quando uma página cita uma lei ou uma notícia oficial, o link para a fonte fica no próprio texto.</p>
+<p>As contas seguem a legislação trabalhista e tributária brasileira e as tabelas oficiais em vigor: a tabela do INSS publicada pelo Ministério da Previdência e pelo Ministério da Fazenda, a tabela do Imposto de Renda da Receita Federal (com a redução da Lei 15.270/2025), a CLT e as regras do FGTS e do seguro-desemprego. Cada calculadora traz, no fim da página, os links para as fontes oficiais e a data da última revisão.</p>
 <p>As tabelas são atualizadas todo ano em janeiro e sempre que o governo publica uma mudança. Cada alteração no site passa por uma revisão do código e da matemática antes de ser publicada.</p>
 <p>Os resultados são estimativas e podem ser diferentes do holerite ou da rescisão por causa de acordos coletivos, médias, faltas e benefícios. Eles não substituem a orientação de um contador, advogado ou do órgão responsável.</p>
 <h2>Tranx Social</h2>

@@ -654,7 +654,7 @@ calc_page("ipva",
 <tr><td>Rio de Janeiro</td><td>4% (flex)</td><td>3%</td><td>3</td><td>19 de janeiro</td></tr>
 <tr><td>Rio Grande do Sul</td><td>3%</td><td>3% até 29 de janeiro, 2% em fevereiro e 1% em março</td><td>6</td><td>16 de dezembro de 2026</td></tr>
 <tr><td>Paraná</td><td>1,9%</td><td>6%</td><td>até 5</td><td>12 de janeiro</td></tr>
-<tr><td>Santa Catarina</td><td>2%</td><td>Confira na Secretaria da Fazenda</td><td>3</td><td>10 de janeiro</td></tr>
+<tr><td>Santa Catarina</td><td>2%</td><td>Confira na Secretaria da Fazenda</td><td>3</td><td>10 de janeiro (domingo)</td></tr>
 <tr><td>Espírito Santo</td><td>2%</td><td>15%</td><td>até 6</td><td>1º de abril</td></tr></table></div>
 <p>A data de cada carro depende do final da placa. Os dados do Rio de Janeiro e de Santa Catarina são os divulgados pela imprensa em dezembro de 2026: confirme na secretaria antes de pagar. Nos outros estados, a alíquota fica em geral entre 2% e 4% e pode variar com o combustível, a potência ou o valor do carro, segundo o <a href="https://www.fazenda.pr.gov.br/Noticia/Com-19-Parana-tera-IPVA-mais-barato-do-Brasil-veja-tabela-dos-outros-estados" rel="noopener" target="_blank">levantamento do governo do Paraná</a> de agosto de 2025. Confirme no site da Secretaria da Fazenda do seu estado.</p>
 <h3>Exemplo</h3>

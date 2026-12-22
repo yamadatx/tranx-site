@@ -62,6 +62,7 @@ Tranx Social (conteúdo apenas informativo e gratuito para organizações da soc
 - Prestação de contas: https://tranx.com.br/osc/guias/prestacao-de-contas/
 - Gestão e governança: https://tranx.com.br/osc/guias/gestao-e-governanca/
 - Ferramentas digitais gratuitas: https://tranx.com.br/osc/guias/ferramentas-gratuitas/
+- Plano de negócios simples para OSCs e projetos sociais (8 perguntas, exemplo e orçamento): https://tranx.com.br/osc/guias/plano-de-negocios/
 - Cadastro de OSC na lista de sugestões para doação do IR: https://tranx.com.br/osc/cadastro-doacao/
 Outras páginas: Sobre e contato https://tranx.com.br/sobre/ · Privacidade https://tranx.com.br/privacidade/ · Termos de uso https://tranx.com.br/termos/
 Para empresas, a Tranx também faz consultoria em IA, processos e certificações ISO 27001 e ISO 42001 (detalhes na página inicial https://tranx.com.br/). Interessados devem escrever para contato@tranx.com.br.

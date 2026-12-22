@@ -40,6 +40,7 @@ GUIAS = [
   ("prestacao-de-contas", "🧾", "Prestação de contas e transparência", "Como organizar documentos, conta bancária e relatórios sem sustos."),
   ("gestao-e-governanca", "📋", "Gestão e governança", "Planejamento, atas, conselho fiscal, voluntariado e LGPD na prática."),
   ("ferramentas-gratuitas", "🤖", "Ferramentas digitais gratuitas", "Programas para ONGs que dão Google Workspace, anúncios e design de graça."),
+  ("plano-de-negocios", "🧭", "Plano de negócios simples", "8 perguntas para montar o plano da sua OSC em uma folha, com exemplo e orçamento fácil."),
 ]
 
 SALARIOS = [1621, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 3800, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 9000, 10000, 12000, 15000]
@@ -701,7 +702,7 @@ calc_page("trabalho-voluntario",
    ("O registro do trabalho voluntário gera imposto ou vínculo?", "Não. É um registro contábil, sem pagamento. O vínculo empregatício é afastado pelo termo de adesão previsto na Lei 9.608/1998."),
    ("Como provar as horas dos voluntários?", "Com um controle mensal de horas por pessoa e atividade, assinado pelo voluntário e pelo responsável da OSC, guardado junto com o termo de adesão."),
    ("O valor do trabalho voluntário pode servir de contrapartida em editais?", "Muitos editais aceitam contrapartida em bens e serviços, incluindo trabalho voluntário. Confira as regras de cada edital e use o valor calculado com documentação.")],
-  guias=["gestao-e-governanca", "prestacao-de-contas", "captacao-de-recursos"])
+  guias=["gestao-e-governanca", "prestacao-de-contas", "captacao-de-recursos", "plano-de-negocios"])
 
 
 # ---------------- Cadastro de OSCs para a lista de doação ----------------
@@ -753,6 +754,12 @@ CALC_GUIA = {
                           ("rescisao", "Confira as verbas rescisórias da equipe paga com recursos da parceria antes de encerrar o projeto.")],
   "gestao-e-governanca": [("trabalho-voluntario", "Calcule o valor das horas dos voluntários, inclusive de diretores e conselheiros."),
                           ("salario-liquido", "Se a OSC remunera dirigentes ou equipe, veja o líquido depois do INSS e do IR.")],
+  "plano-de-negocios": [("salario-liquido", "Veja o salário líquido de cada função para montar a planilha de pessoal do plano."),
+                        ("ferias", "Calcule férias com 1/3 para incluir a provisão no orçamento anual."),
+                        ("decimo-terceiro", "Calcule o 13º da equipe, um custo que muita OSC esquece de prever."),
+                        ("trabalho-voluntario", "Dê valor às horas voluntárias e mostre no plano o tamanho real da operação."),
+                        ("juros-compostos", "Simule quanto a reserva da OSC rende se guardar um pouco todo mês."),
+                        ("doacao-imposto-de-renda", "Use na estratégia de doadores: mostre quanto do IR cada pessoa pode destinar.")],
   "ferramentas-gratuitas": [("doacao-imposto-de-renda", "Divulgue a doação do IR nas redes e no site da OSC com um cálculo pronto para o doador."),
                             ("trabalho-voluntario", "Calcule o valor do trabalho voluntário da sua OSC em poucos minutos.")],
 }
@@ -949,10 +956,105 @@ guia_page("ferramentas-gratuitas",
    ("O que é o Google Ad Grants?", "É um programa do Google que oferece crédito mensal para anúncios na busca às organizações sem fins lucrativos aprovadas. É uma boa forma de atrair voluntários e doadores."),
    ("É seguro usar IA para escrever projetos?", "Sim, como apoio. A IA ajuda a estruturar e revisar, mas os dados, as metas e o orçamento devem ser conferidos por quem conhece a realidade da OSC.")])
 
+guia_page("plano-de-negocios",
+  "Plano de negócios simples para OSCs e projetos sociais: modelo prático – Tranx Social",
+  "Modelo simples de plano de negócios para OSCs e projetos sociais: 8 perguntas, exemplo preenchido, orçamento fácil e como mostrar a credibilidade da OSC a empresas e ao poder público.",
+  "Plano de negócios parece coisa de empresa grande, mas uma OSC pequena consegue fazer o seu em uma tarde. Basta responder 8 perguntas, em linguagem simples, numa folha só.",
+  """<h2>Para que serve</h2>
+<p>O plano ajuda a OSC a saber <b>o que faz, para quem, quanto custa e de onde vem o dinheiro</b>. Com ele em mãos, fica mais fácil conversar com a prefeitura, com empresas e com doadores, e escrever projetos para editais, porque as perguntas são quase sempre as mesmas.</p>
+<p>Não precisa de consultor nem de palavras difíceis. Reúna duas ou três pessoas da diretoria e da equipe, pegue papel e caneta e responda as perguntas abaixo.</p>
+<h2>As 8 perguntas</h2>
+<table><tr><th>Pergunta</th><th>Dica para responder</th></tr>
+<tr><td>1. Qual problema a gente quer resolver?</td><td>Em uma ou duas frases. Se tiver um número, melhor (ex.: quantas crianças do bairro estão fora da escola).</td></tr>
+<tr><td>2. Quem a gente atende?</td><td>Idade, bairro e quantas pessoas por mês ou por ano.</td></tr>
+<tr><td>3. O que a gente faz?</td><td>As atividades, com frequência e local (ex.: aulas de reforço, 3 vezes por semana, na sede).</td></tr>
+<tr><td>4. O que muda na vida das pessoas?</td><td>O resultado que se espera ver (ex.: melhorar as notas, conseguir emprego).</td></tr>
+<tr><td>5. Como a gente sabe que deu certo?</td><td>2 ou 3 números fáceis de anotar todo mês (ex.: presença, notas no boletim).</td></tr>
+<tr><td>6. Quem faz o trabalho?</td><td>Equipe paga, voluntários e parceiros (escola, igreja, comércio do bairro).</td></tr>
+<tr><td>7. Quanto custa por ano?</td><td>Some os gastos de um ano (veja a conta abaixo).</td></tr>
+<tr><td>8. De onde vem o dinheiro?</td><td>As fontes de hoje e as que a OSC quer buscar, com o valor de cada uma.</td></tr></table>
+<h2>Exemplo preenchido</h2>
+<p>Uma associação de bairro (exemplo fictício) que oferece reforço escolar:</p>
+<ol>
+<li><b>Problema</b>: muitas crianças do bairro terminam o 5º ano sem saber ler bem.</li>
+<li><b>Quem atende</b>: 40 crianças de 7 a 11 anos, da escola municipal do bairro.</li>
+<li><b>O que faz</b>: reforço de leitura e matemática, 3 tardes por semana, na sede da associação.</li>
+<li><b>O que muda</b>: as crianças leem melhor e passam de ano.</li>
+<li><b>Como saber</b>: presença nas aulas, nota de leitura no começo e no fim do ano e quantas passaram de ano.</li>
+<li><b>Quem faz</b>: 1 educadora contratada, 6 voluntários e a escola, que indica as crianças.</li>
+<li><b>Quanto custa</b>: cerca de R$ 60 mil por ano (R$ 1.500 por criança).</li>
+<li><b>De onde vem</b>: edital da prefeitura (50%), doações do IR pelo fundo da criança (30%) e bazar e doações mensais (20%).</li>
+</ol>
+<h2>Quatro complementos que fortalecem o plano</h2>
+<p>Com as 8 respostas prontas, vale acrescentar estas quatro partes. Cada uma cabe em poucas linhas.</p>
+<h3>1. A frase da missão</h3>
+<p>Junte as respostas 2, 3 e o lugar onde a OSC atua em uma frase só, fácil de lembrar. Um jeito simples: <i>"Nós [fazemos o quê] para [quem], por meio de [como], em [onde]."</i> No exemplo: "Ajudamos crianças de 7 a 11 anos a ler e calcular bem, com reforço escolar gratuito, no bairro onde vivem." Se quiser, escreva também os valores da OSC, um por linha, com uma frase explicando cada um.</p>
+<h3>2. O que ajuda e o que atrapalha</h3>
+<p>Desenhe quatro quadros numa folha:</p>
+<table><tr><th></th><th>Ajuda</th><th>Atrapalha</th></tr>
+<tr><td><b>Dentro da OSC</b></td><td>Pontos fortes (ex.: voluntários fiéis, boa fama no bairro)</td><td>Pontos fracos (ex.: depende de uma pessoa só, sem sede própria)</td></tr>
+<tr><td><b>Fora da OSC</b></td><td>Oportunidades (ex.: edital novo, empresa chegando ao bairro)</td><td>Ameaças (ex.: corte de verba, troca de gestão na prefeitura)</td></tr></table>
+<p>Esse quadro ajuda a decidir o que fazer primeiro e mostra ao financiador que a OSC conhece a própria realidade. Em livros de gestão ele aparece com o nome de análise FOFA ou SWOT.</p>
+<h3>3. Metas com número e prazo</h3>
+<p>Troque "melhorar a leitura" por "até dezembro, 30 das 40 crianças lendo um texto simples sem ajuda". Uma boa meta diz <b>o quê</b>, <b>quanto</b> e <b>até quando</b>, e é possível de alcançar. Depois, faça um calendário simples: as principais atividades nas linhas, os meses nas colunas, e marque com um X quando cada uma acontece. Anote também o que vai provar que foi feita (lista de presença, fotos, boletim).</p>
+<h3>4. E quando o dinheiro do projeto acabar?</h3>
+<p>Financiadores sempre perguntam isso. Diga o que continua depois do fim do apoio e quem vai pagar: outra fonte já em conversa, renda própria, parceria com a escola ou a prefeitura. Liste também os principais riscos e o que a OSC fará se cada um acontecer.</p>
+<h2>A conta do orçamento, sem complicação</h2>
+<p>Faça uma lista com tudo o que a OSC gasta em um ano, em três grupos:</p>
+<ul>
+<li><b>Pessoas</b>: salários da equipe. Para quem é CLT, some também <a href="/calculadoras/ferias/">férias com 1/3</a>, <a href="/calculadoras/decimo-terceiro/">13º</a> e FGTS: juntos, dão perto de 30% a mais sobre os salários do ano. Se a OSC não tiver isenção do INSS patronal, o custo é maior; confirme com o contador.</li>
+<li><b>Atividades</b>: material, lanche, transporte, tudo o que é usado com o público.</li>
+<li><b>Casa</b>: aluguel, água, luz, internet, contador, tarifas.</li>
+</ul>
+<p>Depois, divida o total pelo número de pessoas atendidas. Esse é o <b>custo por pessoa</b>, um número que doadores e financiadores gostam de ver.</p>
+<p>Não esqueça o trabalho dos voluntários: ele não custa dinheiro, mas tem valor. Use a <a href="/calculadoras/trabalho-voluntario/">calculadora do trabalho voluntário</a> para mostrar quanto a OSC gastaria se pagasse por ele.</p>
+<h2>Três cuidados com o dinheiro</h2>
+<ol>
+<li><b>Não depender de uma fonte só.</b> Se mais da metade do dinheiro vem de um único lugar, procure outras fontes (veja o <a href="/osc/guias/captacao-de-recursos/">guia de captação</a>).</li>
+<li><b>Contar com atrasos.</b> Repasses de editais e da prefeitura costumam atrasar. Anote mês a mês quanto entra e quanto sai para ver quando vai faltar.</li>
+<li><b>Guardar um pouco.</b> Aos poucos, tente juntar o equivalente a 3 meses de gastos fixos para passar pelos meses difíceis.</li>
+</ol>
+<h2>Como mostrar que a OSC é séria</h2>
+<p>O plano é para dentro e para fora da OSC. Empresas e órgãos públicos só apoiam quando confiam que o dinheiro será bem usado. Cada um olha para coisas diferentes:</p>
+<table><tr><th>Quem</th><th>O que quer ver</th></tr>
+<tr><td>Empresas e institutos</td><td>Resultados com números e histórias reais, relação com a causa ou com a comunidade onde a empresa atua, uso correto do dinheiro e como a marca da empresa vai aparecer.</td></tr>
+<tr><td>Prefeitura, estado e União</td><td>Documentos e certidões em dia, tempo de existência, experiência comprovada na atividade, metas claras e capacidade de prestar contas (veja o <a href="/osc/guias/mrosc/">guia do MROSC</a>).</td></tr>
+<tr><td>Doadores pessoas físicas</td><td>O que a OSC faz, quem ela atende, fotos e depoimentos, e como acompanhar o uso da doação.</td></tr></table>
+<h3>O que comprova a seriedade</h3>
+<ul>
+<li>CNPJ ativo, estatuto e ata da diretoria atual registrados, com mandato em dia (veja o <a href="/osc/guias/regularizacao/">checklist de regularização</a>).</li>
+<li>Certidões negativas válidas: federal, FGTS, trabalhista, estadual e municipal.</li>
+<li>Conta bancária em nome da OSC e balanço anual assinado por contador.</li>
+<li>Relatório do último ano, mesmo simples: quantas pessoas atendeu, o que foi feito, quanto gastou, fotos e depoimentos.</li>
+<li>Registro no conselho municipal da área (como o CMDCA ou o CMAS) e cadastro no Mapa das OSCs, do Ipea.</li>
+<li>Cartas ou declarações de parceiros, como a escola, o posto de saúde ou empresas que já apoiaram.</li>
+<li>Prestações de contas anteriores aprovadas, se a OSC já teve parcerias.</li>
+<li>Um site ou página nas redes com as informações básicas, contatos e os relatórios publicados.</li>
+</ul>
+<h3>Como apresentar</h3>
+<ol>
+<li>Monte uma <b>apresentação curta</b> a partir das 8 respostas: uma página ou até 10 slides. Uma ordem que funciona: a história da OSC numa linha do tempo, o bairro ou a região onde atua, a missão, o que faz, quem faz parte (equipe, voluntários, parceiros), de onde vem e para onde vai o dinheiro (dois gráficos de pizza, em %), as metas, o custo, o que está pedindo e os contatos. Use as cores e o logo da OSC.</li>
+<li><b>Peça algo concreto</b>: "R$ 12 mil para o material e o lanche das 40 crianças por um ano", e não só "precisamos de ajuda".</li>
+<li><b>Mostre números e uma história</b>: um dado (ex.: 32 das 40 crianças passaram de ano) e o relato de uma pessoa atendida, com autorização.</li>
+<li><b>Tenha uma pasta pronta</b>, física e digital, com os documentos e certidões acima, para enviar no mesmo dia em que pedirem.</li>
+<li><b>Depois do apoio, preste contas</b> ao financiador, mesmo quando ele não exigir: um relatório simples com fotos faz ele voltar a apoiar.</li>
+</ol>
+<h2>Depois de pronto</h2>
+<ul>
+<li>Leia o plano com a diretoria e aprove em reunião (pode ficar registrado em ata).</li>
+<li>Revise uma vez por ano, quando fizer o planejamento e a prestação de contas (veja o <a href="/osc/guias/gestao-e-governanca/">guia de gestão</a>).</li>
+<li>Use as respostas para escrever projetos: problema, público, atividades, resultados e orçamento aparecem em quase todo edital.</li>
+</ul>""",
+  [("Como convencer uma empresa a apoiar a OSC?", "Mostre resultados com números e histórias reais, peça um valor concreto para algo específico, tenha os documentos e certidões prontos para enviar e, depois do apoio, preste contas mesmo que a empresa não peça."),
+   ("OSC precisa ter plano de negócios?", "Não é obrigatório por lei, mas ajuda muito. Editais e doadores pedem quase sempre as mesmas informações que estão no plano."),
+   ("Precisa de um consultor para fazer?", "Não. Com as 8 perguntas deste guia, a própria diretoria consegue montar uma primeira versão. Se a OSC crescer, um contador com experiência no terceiro setor pode ajudar a detalhar o orçamento."),
+   ("Qual a diferença entre plano de negócios e plano de trabalho?", "O plano de trabalho é de um projeto específico de uma parceria, com prazo e orçamento próprios. O plano de negócios é da OSC inteira e mostra como ela se mantém ao longo dos anos."),
+   ("OSC pode ter lucro?", "A OSC pode terminar o ano com sobra de dinheiro, mas não pode dividir essa sobra entre associados ou diretores. Ela deve ser usada nas atividades da própria OSC.")])
+
 
 # ---------------- OSCs ----------------
 write("/osc/", head("Tranx Social – Guias e informações para OSCs",
-  "Guias gratuitos para organizações da sociedade civil: regularização, captação de recursos, MROSC, prestação de contas, gestão e ferramentas digitais.", "/osc/") +
+  "Guias gratuitos para organizações da sociedade civil: plano de negócios, regularização, captação de recursos, MROSC, prestação de contas, gestão e ferramentas digitais.", "/osc/") +
 """<main class="container">
 <section class="hero"><h1>Tranx Social: informação para quem transforma comunidades</h1>
 <p>Guias gratuitos e em linguagem simples para associações, institutos e fundações organizarem a gestão, captarem recursos e firmarem parcerias.</p></section>

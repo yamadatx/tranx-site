@@ -40,6 +40,7 @@ GUIAS = [
   ("prestacao-de-contas", "🧾", "Prestação de contas e transparência", "Como organizar documentos, conta bancária e relatórios sem sustos."),
   ("gestao-e-governanca", "📋", "Gestão e governança", "Planejamento, atas, conselho fiscal, voluntariado e LGPD na prática."),
   ("ferramentas-gratuitas", "🤖", "Ferramentas digitais gratuitas", "Programas para ONGs que dão Google Workspace, anúncios e design de graça."),
+  ("plano-de-negocios", "🧭", "Plano de negócios para OSCs", "Como montar o plano de uma OSC ou projeto social: impacto, operação, receitas e finanças."),
 ]
 
 SALARIOS = [1621, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 3800, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 9000, 10000, 12000, 15000]
@@ -753,6 +754,12 @@ CALC_GUIA = {
                           ("rescisao", "Confira as verbas rescisórias da equipe paga com recursos da parceria antes de encerrar o projeto.")],
   "gestao-e-governanca": [("trabalho-voluntario", "Calcule o valor das horas dos voluntários, inclusive de diretores e conselheiros."),
                           ("salario-liquido", "Se a OSC remunera dirigentes ou equipe, veja o líquido depois do INSS e do IR.")],
+  "plano-de-negocios": [("salario-liquido", "Veja o salário líquido de cada função para montar a planilha de pessoal do plano."),
+                        ("ferias", "Calcule férias com 1/3 para incluir a provisão no orçamento anual."),
+                        ("decimo-terceiro", "Calcule o 13º da equipe, um custo que muita OSC esquece de prever."),
+                        ("trabalho-voluntario", "Dê valor às horas voluntárias e mostre no plano o tamanho real da operação."),
+                        ("juros-compostos", "Simule quanto a reserva financeira da OSC rende ao longo do tempo."),
+                        ("doacao-imposto-de-renda", "Use na estratégia de doadores: mostre quanto do IR cada pessoa pode destinar.")],
   "ferramentas-gratuitas": [("doacao-imposto-de-renda", "Divulgue a doação do IR nas redes e no site da OSC com um cálculo pronto para o doador."),
                             ("trabalho-voluntario", "Calcule o valor do trabalho voluntário da sua OSC em poucos minutos.")],
 }
@@ -948,6 +955,65 @@ guia_page("ferramentas-gratuitas",
   [("ONG pode ter e-mail profissional de graça?", "Sim. Pelo Google para Organizações sem Fins Lucrativos, a OSC validada recebe o Google Workspace gratuito, com e-mail no próprio domínio."),
    ("O que é o Google Ad Grants?", "É um programa do Google que oferece crédito mensal para anúncios na busca às organizações sem fins lucrativos aprovadas. É uma boa forma de atrair voluntários e doadores."),
    ("É seguro usar IA para escrever projetos?", "Sim, como apoio. A IA ajuda a estruturar e revisar, mas os dados, as metas e o orçamento devem ser conferidos por quem conhece a realidade da OSC.")])
+
+guia_page("plano-de-negocios",
+  "Plano de negócios para OSCs e projetos sociais: passo a passo – Tranx Social",
+  "Como elaborar um plano de negócios para uma OSC ou projeto social: problema e público, teoria da mudança, modelo de sustentabilidade, operação, equipe, orçamento, fluxo de caixa, indicadores e riscos.",
+  "O plano de negócios não é só para empresas. Para uma OSC ou um projeto social, ele mostra como a organização vai gerar impacto e se manter de pé ao longo dos anos. Veja o que colocar em cada parte.",
+  """<h2>Para que serve o plano</h2>
+<p>O plano de negócios de uma OSC responde a três perguntas: <b>que mudança queremos causar</b>, <b>como vamos fazer isso</b> e <b>como vamos pagar por isso</b>. Ele ajuda a diretoria a tomar decisões, dá segurança a financiadores e parceiros e serve de base para escrever projetos para editais, que pedem muitas das mesmas informações.</p>
+<p>Ele é diferente do plano de trabalho de uma parceria. O plano de trabalho trata de um projeto, com prazo e orçamento definidos. O plano de negócios olha para a organização inteira, em geral para os próximos 2 a 5 anos.</p>
+<h2>As partes do plano</h2>
+<table><tr><th>Parte</th><th>O que responder</th></tr>
+<tr><td>1. Resumo executivo</td><td>Em uma página: o problema, a solução, o público, o impacto esperado e quanto custa. Escreva por último.</td></tr>
+<tr><td>2. Problema e público</td><td>Qual problema social a OSC enfrenta, com dados (IBGE, censos, diagnósticos municipais), e quem são as pessoas atendidas.</td></tr>
+<tr><td>3. Missão e teoria da mudança</td><td>O caminho entre o que a OSC faz e o resultado que busca (veja abaixo).</td></tr>
+<tr><td>4. Atividades e serviços</td><td>O que a OSC oferece, para quem, com que frequência e em que local.</td></tr>
+<tr><td>5. Modelo de sustentabilidade</td><td>De onde vem o dinheiro e quanto cada fonte representa.</td></tr>
+<tr><td>6. Operação e equipe</td><td>Estrutura física, equipe contratada, voluntários, parceiros e governança.</td></tr>
+<tr><td>7. Plano financeiro</td><td>Orçamento anual, fluxo de caixa, custo por pessoa atendida e reserva.</td></tr>
+<tr><td>8. Indicadores e avaliação</td><td>Como medir os resultados e o impacto.</td></tr>
+<tr><td>9. Riscos</td><td>O que pode dar errado e o que fazer em cada caso.</td></tr></table>
+<h2>Teoria da mudança</h2>
+<p>É a espinha dorsal do plano. Ela liga, em sequência:</p>
+<ol>
+<li><b>Insumos</b>: recursos usados (equipe, espaço, dinheiro, voluntários).</li>
+<li><b>Atividades</b>: o que a OSC faz (oficinas, atendimentos, cursos).</li>
+<li><b>Produtos</b>: o que é entregue e pode ser contado (número de aulas, pessoas atendidas).</li>
+<li><b>Resultados</b>: as mudanças nas pessoas atendidas (aprenderam a ler, conseguiram emprego).</li>
+<li><b>Impacto</b>: a mudança de longo prazo na comunidade.</li>
+</ol>
+<p>Uma teoria da mudança clara facilita escolher indicadores e explicar o trabalho a qualquer financiador. Se fizer sentido, relacione os resultados aos Objetivos de Desenvolvimento Sustentável (ODS) da ONU, uma linguagem comum entre financiadores.</p>
+<h2>Modelo de sustentabilidade</h2>
+<p>Em uma empresa, o cliente paga pelo serviço. Em uma OSC, quem recebe o serviço muitas vezes não paga, então é preciso mostrar quem financia o trabalho. Uma ferramenta útil é adaptar o Canvas de modelo de negócios: separe o <b>público atendido</b> dos <b>financiadores</b> e descreva o valor que a OSC entrega a cada um.</p>
+<ul>
+<li>Liste as fontes atuais e as planejadas: parcerias públicas, editais privados, fundos da criança e do idoso, leis de incentivo, doações de pessoas, empresas e renda própria (veja o <a href="/osc/guias/captacao-de-recursos/">guia de captação</a>).</li>
+<li>Mostre o peso de cada fonte. Se uma única fonte passa de metade do orçamento, o plano deve dizer como reduzir essa dependência.</li>
+<li>Renda própria (cursos, bazar, venda de produtos ou serviços) precisa estar prevista no estatuto e o resultado deve voltar para as finalidades da OSC.</li>
+</ul>
+<h2>Plano financeiro</h2>
+<ul>
+<li><b>Orçamento anual</b> separado em custos de pessoal, custos das atividades e custos administrativos (aluguel, contador, internet). Na equipe CLT, inclua encargos, <a href="/calculadoras/ferias/">férias com 1/3</a>, <a href="/calculadoras/decimo-terceiro/">13º</a> e uma provisão para rescisões.</li>
+<li><b>Fluxo de caixa mês a mês</b>: editais e parcerias costumam pagar em parcelas e com atraso. O fluxo mostra em que meses vai faltar dinheiro.</li>
+<li><b>Custo por pessoa atendida</b>: divida o custo do programa pelo número de pessoas. É um número que financiadores pedem e que ajuda a comparar cenários.</li>
+<li><b>Reserva financeira</b>: uma meta comum é guardar o equivalente a 3 a 6 meses de custos fixos, para atravessar atrasos de repasse sem demitir ou parar.</li>
+<li><b>Trabalho voluntário</b>: registre o valor das horas doadas (<a href="/calculadoras/trabalho-voluntario/">calculadora do trabalho voluntário</a>). Ele mostra o tamanho real da operação e pode servir de contrapartida.</li>
+</ul>
+<h2>Indicadores e avaliação</h2>
+<p>Escolha poucos indicadores, ligados à teoria da mudança, e defina de onde virá cada dado. Misture indicadores de produto (quantos atendimentos) e de resultado (quantos alunos melhoraram a nota). Anote a situação no início (linha de base) para poder comparar depois.</p>
+<h2>Riscos</h2>
+<p>Liste os principais riscos (perda de um financiador, saída de pessoas-chave, mudança de gestão municipal, problemas na prestação de contas), a chance de cada um acontecer e o que a OSC fará para evitar ou reduzir o efeito.</p>
+<h2>Dicas para começar</h2>
+<ol>
+<li>Faça o plano com a diretoria e a equipe, não sozinho. Quem executa conhece os custos reais.</li>
+<li>Comece simples: um documento de 10 a 15 páginas e uma planilha de orçamento e fluxo de caixa bastam.</li>
+<li>Revise todo ano, junto com a prestação de contas e o planejamento anual (veja o <a href="/osc/guias/gestao-e-governanca/">guia de gestão</a>).</li>
+<li>Reaproveite as partes do plano para escrever projetos: problema, público, teoria da mudança e orçamento aparecem em quase todo edital.</li>
+</ol>""",
+  [("OSC precisa ter plano de negócios?", "Não é uma exigência legal, mas é uma boa prática. Muitos financiadores e editais pedem informações que estão no plano, como diagnóstico, metas, orçamento e estratégia de sustentabilidade."),
+   ("Qual a diferença entre plano de negócios e plano de trabalho?", "O plano de trabalho descreve um projeto específico de uma parceria, com metas, prazo e orçamento. O plano de negócios trata da organização como um todo e de como ela se mantém nos próximos anos."),
+   ("OSC pode ter lucro?", "A OSC pode ter resultado positivo (superávit), mas não pode distribuí-lo entre associados, diretores ou doadores. O superávit deve ser reinvestido nas finalidades da organização."),
+   ("De quanto deve ser a reserva financeira?", "Não há regra fixa. Uma referência comum é o equivalente a 3 a 6 meses de custos fixos, construída aos poucos com parte das doações livres e da renda própria.")])
 
 
 # ---------------- OSCs ----------------

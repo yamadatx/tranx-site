@@ -958,7 +958,7 @@ guia_page("ferramentas-gratuitas",
 
 guia_page("plano-de-negocios",
   "Plano de negócios simples para OSCs e projetos sociais: modelo prático – Tranx Social",
-  "Modelo simples de plano de negócios para OSCs e projetos sociais: 8 perguntas para responder em uma folha, com exemplo preenchido e uma conta fácil de orçamento. Feito para quem não tem equipe especializada.",
+  "Modelo simples de plano de negócios para OSCs e projetos sociais: 8 perguntas, exemplo preenchido, orçamento fácil e como mostrar a credibilidade da OSC a empresas e ao poder público.",
   "Plano de negócios parece coisa de empresa grande, mas uma OSC pequena consegue fazer o seu em uma tarde. Basta responder 8 perguntas, em linguagem simples, numa folha só.",
   """<h2>Para que serve</h2>
 <p>O plano ajuda a OSC a saber <b>o que faz, para quem, quanto custa e de onde vem o dinheiro</b>. Com ele em mãos, fica mais fácil conversar com a prefeitura, com empresas e com doadores, e escrever projetos para editais, porque as perguntas são quase sempre as mesmas.</p>
@@ -1000,13 +1000,39 @@ guia_page("plano-de-negocios",
 <li><b>Contar com atrasos.</b> Repasses de editais e da prefeitura costumam atrasar. Anote mês a mês quanto entra e quanto sai para ver quando vai faltar.</li>
 <li><b>Guardar um pouco.</b> Aos poucos, tente juntar o equivalente a 3 meses de gastos fixos para passar pelos meses difíceis.</li>
 </ol>
+<h2>Como mostrar que a OSC é séria</h2>
+<p>O plano é para dentro e para fora da OSC. Empresas e órgãos públicos só apoiam quando confiam que o dinheiro será bem usado. Cada um olha para coisas diferentes:</p>
+<table><tr><th>Quem</th><th>O que quer ver</th></tr>
+<tr><td>Empresas e institutos</td><td>Resultados com números e histórias reais, relação com a causa ou com a comunidade onde a empresa atua, uso correto do dinheiro e como a marca da empresa vai aparecer.</td></tr>
+<tr><td>Prefeitura, estado e União</td><td>Documentos e certidões em dia, tempo de existência, experiência comprovada na atividade, metas claras e capacidade de prestar contas (veja o <a href="/osc/guias/mrosc/">guia do MROSC</a>).</td></tr>
+<tr><td>Doadores pessoas físicas</td><td>O que a OSC faz, quem ela atende, fotos e depoimentos, e como acompanhar o uso da doação.</td></tr></table>
+<h3>O que comprova a seriedade</h3>
+<ul>
+<li>CNPJ ativo, estatuto e ata da diretoria atual registrados, com mandato em dia (veja o <a href="/osc/guias/regularizacao/">checklist de regularização</a>).</li>
+<li>Certidões negativas válidas: federal, FGTS, trabalhista, estadual e municipal.</li>
+<li>Conta bancária em nome da OSC e balanço anual assinado por contador.</li>
+<li>Relatório do último ano, mesmo simples: quantas pessoas atendeu, o que foi feito, quanto gastou, fotos e depoimentos.</li>
+<li>Registro no conselho municipal da área (como o CMDCA ou o CMAS) e cadastro no Mapa das OSCs, do Ipea.</li>
+<li>Cartas ou declarações de parceiros, como a escola, o posto de saúde ou empresas que já apoiaram.</li>
+<li>Prestações de contas anteriores aprovadas, se a OSC já teve parcerias.</li>
+<li>Um site ou página nas redes com as informações básicas, contatos e os relatórios publicados.</li>
+</ul>
+<h3>Como apresentar</h3>
+<ol>
+<li>Monte uma <b>apresentação curta</b> a partir das 8 respostas: uma página ou até 8 slides, com o problema, o que a OSC faz, os resultados, o custo e o que está pedindo.</li>
+<li><b>Peça algo concreto</b>: "R$ 18 mil para pagar a educadora por um ano", e não só "precisamos de ajuda".</li>
+<li><b>Mostre números e uma história</b>: um dado (ex.: 32 das 40 crianças passaram de ano) e o relato de uma pessoa atendida, com autorização.</li>
+<li><b>Tenha uma pasta pronta</b>, física e digital, com os documentos e certidões acima, para enviar no mesmo dia em que pedirem.</li>
+<li><b>Depois do apoio, preste contas</b> ao financiador, mesmo quando ele não exigir: um relatório simples com fotos faz ele voltar a apoiar.</li>
+</ol>
 <h2>Depois de pronto</h2>
 <ul>
 <li>Leia o plano com a diretoria e aprove em reunião (pode ficar registrado em ata).</li>
 <li>Revise uma vez por ano, quando fizer o planejamento e a prestação de contas (veja o <a href="/osc/guias/gestao-e-governanca/">guia de gestão</a>).</li>
 <li>Use as respostas para escrever projetos: problema, público, atividades, resultados e orçamento aparecem em quase todo edital.</li>
 </ul>""",
-  [("OSC precisa ter plano de negócios?", "Não é obrigatório por lei, mas ajuda muito. Editais e doadores pedem quase sempre as mesmas informações que estão no plano."),
+  [("Como convencer uma empresa a apoiar a OSC?", "Mostre resultados com números e histórias reais, peça um valor concreto para algo específico, tenha os documentos e certidões prontos para enviar e, depois do apoio, preste contas mesmo que a empresa não peça."),
+   ("OSC precisa ter plano de negócios?", "Não é obrigatório por lei, mas ajuda muito. Editais e doadores pedem quase sempre as mesmas informações que estão no plano."),
    ("Precisa de um consultor para fazer?", "Não. Com as 8 perguntas deste guia, a própria diretoria consegue montar uma primeira versão. Se a OSC crescer, um contador com experiência no terceiro setor pode ajudar a detalhar o orçamento."),
    ("Qual a diferença entre plano de negócios e plano de trabalho?", "O plano de trabalho é de um projeto específico de uma parceria, com prazo e orçamento próprios. O plano de negócios é da OSC inteira e mostra como ela se mantém ao longo dos anos."),
    ("OSC pode ter lucro?", "A OSC pode terminar o ano com sobra de dinheiro, mas não pode dividir essa sobra entre associados ou diretores. Ela deve ser usada nas atividades da própria OSC.")])

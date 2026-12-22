@@ -28,7 +28,7 @@ CALCS = [
   ("seguro-desemprego", "🛟", "Seguro-desemprego", "Descubra o valor da parcela e quantas parcelas você vai receber em 2026."),
   ("fgts", "🏦", "FGTS e saque-aniversário", "Estime seu saldo do FGTS, a multa de 40% e quanto sacar no aniversário."),
   ("ipva", "🚗", "IPVA 2027", "Calcule o IPVA do seu carro pelo valor da tabela Fipe, à vista ou parcelado."),
-  ("salario-minimo-2027", "📅", "Salário mínimo 2027", "Veja o novo salário mínimo previsto e o que muda no INSS, no MEI e nos benefícios."),
+  ("salario-minimo-2027", "📅", "Salário mínimo 2027", "Veja o novo salário mínimo e o que muda no INSS, no MEI e nos benefícios."),
   ("dividendos", "💼", "Imposto sobre dividendos", "Calcule a retenção de 10% e o imposto mínimo sobre altas rendas da Lei 15.270."),
   ("trabalho-voluntario", "🙌", "Trabalho voluntário (OSC)", "Calcule o valor justo do trabalho voluntário para a contabilidade da sua OSC."),
 ]
@@ -472,7 +472,7 @@ calc_page("clt-x-pj",
   [("Quanto a mais o PJ precisa ganhar para valer a pena?", "Como regra geral, de 40% a 60% a mais que o salário CLT bruto. A calculadora mostra o valor exato que empata com a sua proposta CLT."),
    ("PJ tem direito a férias e 13º?", "Não por lei. Alguns contratos PJ incluem um recesso remunerado, mas isso é negociado."),
    ("Qual o imposto de um PJ no Simples Nacional?", "Depende da atividade e do faturamento. Serviços no Anexo III começam em 6%. No Anexo V, começam em 15,5%."),
-   ("MEI pode prestar serviço como PJ?", "Só em atividades permitidas ao MEI e com faturamento de até R$ 81 mil por ano. Muitas profissões intelectuais, como programador, não podem ser MEI.")])
+   ("MEI pode prestar serviço como PJ?", "Só em atividades permitidas ao MEI e com faturamento de até R$ 81 mil em 2026. O limite sobe para R$ 110 mil em 2027 e R$ 140 mil a partir de 2028, pela Lei Complementar 238/2026. Muitas profissões intelectuais, como programador, não podem ser MEI.")])
 
 # ---------------- Juros compostos ----------------
 calc_page("juros-compostos",
@@ -491,7 +491,7 @@ calc_page("juros-compostos",
 <h3>Taxa anual ou mensal</h3>
 <p>Uma taxa de 12% ao ano não equivale a 1% ao mês. A taxa mensal equivalente é (1 + 0,12)<sup>1/12</sup> − 1 ≈ 0,949%. A calculadora faz essa conversão automaticamente.</p>
 <h3>Atenção ao Imposto de Renda</h3>
-<p>Em investimentos como CDB e Tesouro Direto, o IR incide sobre o rendimento no resgate, de 22,5% a 15% conforme o prazo. LCI, LCA e poupança são isentas para pessoa física. A simulação mostra o valor bruto.</p>""",
+<p>Em investimentos como CDB e Tesouro Direto, o IR incide sobre o rendimento no resgate, de 22,5% a 15% conforme o prazo. A poupança é isenta para pessoa física. LCI e LCA emitidas e pagas até 31 de dezembro de 2026 também continuam isentas; as emitidas a partir de 2027 pagam 5% de IR na fonte sobre o rendimento, pela <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm" rel="noopener" target="_blank">Lei 15.588/2026</a>. A simulação mostra o valor bruto.</p>""",
   [("Qual a diferença entre juros simples e compostos?", "Nos juros simples, os juros incidem só sobre o valor inicial. Nos compostos, incidem sobre o saldo acumulado, incluindo os juros anteriores."),
    ("Quanto rende R$ 1.000 por mês em 10 anos?", "Com taxa de 10% ao ano, aportes de R$ 1.000 por mês acumulam cerca de R$ 200 mil em 10 anos, sendo R$ 120 mil investidos e cerca de R$ 80 mil de juros. Use a calculadora para simular com a sua taxa."),
    ("A simulação desconta o Imposto de Renda?", "Não. O resultado é bruto. Para investimentos tributados, desconte o IR sobre o rendimento no resgate.")])
@@ -616,30 +616,30 @@ calc_page("ipva",
 
 # ---------------- Salário mínimo 2027 ----------------
 calc_page("salario-minimo-2027",
-  "Salário mínimo 2027: R$ 1.741 previsto – veja o que muda",
+  "Salário mínimo 2027: R$ 1.743 – veja o que muda",
   "Salário mínimo 2027",
-  "O salário mínimo previsto para 2027 é de R$ 1.741, alta de R$ 120. Veja quanto vale o seu salário em mínimos e o que muda no INSS, no MEI e no seguro-desemprego.",
-  "O orçamento de 2027 prevê salário mínimo de R$ 1.741, R$ 120 a mais que os R$ 1.621 de 2026. Veja quanto isso muda para você.",
+  "O salário mínimo de 2027 será de R$ 1.743, alta de R$ 122. Veja quanto vale o seu salário em mínimos e o que muda no INSS, no MEI e no seguro-desemprego.",
+  "O governo confirmou o salário mínimo de R$ 1.743 em 2027, R$ 122 a mais que os R$ 1.621 de 2026. Veja quanto isso muda para você.",
   f("qtd", "Quantos salários mínimos você recebe", "1", "Ex.: 1, 1,5 ou 2.", "text", 'value="1"'),
   """<h2>Quanto será o salário mínimo em 2027</h2>
-<p>O projeto de Lei Orçamentária de 2027, enviado ao Congresso em 31 de agosto de 2026, prevê salário mínimo de <b>R$ 1.741</b>. É um aumento de R$ 120, cerca de 7,4% sobre os R$ 1.621 de 2026.</p>
-<p>O valor ainda é uma previsão. O número final é fixado por decreto no fim do ano e depende da inflação (INPC) medida até novembro. Quando sair o valor oficial, esta página será atualizada.</p>
+<p>O salário mínimo será de <b>R$ 1.743</b> a partir de 1º de janeiro de 2027. É um aumento de R$ 122, cerca de 7,5% sobre os R$ 1.621 de 2026. O Congresso aprovou o Orçamento de 2027 em 17 de dezembro, e o valor <a href="https://agenciabrasil.ebc.com.br/radioagencia-nacional/politica/audio/2026-12/salario-minimo-sera-de-r-1743-em-2027" rel="noopener" target="_blank">foi noticiado pela Agência Brasil</a> no dia seguinte, quando o Ministério do Planejamento também o confirmou.</p>
+<p>Em 22 de dezembro, ainda faltava a publicação do decreto que oficializa o valor. O projeto de orçamento, enviado em agosto, previa R$ 1.741. A diferença vem da inflação (INPC) medida até novembro.</p>
 <h3>O que muda com o novo mínimo</h3>
-<table><tr><th>Item</th><th>2026</th><th>2027 (previsto)</th></tr>
-<tr><td>Salário mínimo</td><td>R$ 1.621,00</td><td>R$ 1.741,00</td></tr>
-<tr><td>Aposentadoria e pensão mínima do INSS</td><td>R$ 1.621,00</td><td>R$ 1.741,00</td></tr>
-<tr><td>BPC/Loas</td><td>R$ 1.621,00</td><td>R$ 1.741,00</td></tr>
-<tr><td>Parcela mínima do seguro-desemprego</td><td>R$ 1.621,00</td><td>R$ 1.741,00</td></tr>
-<tr><td>DAS do MEI (5% do mínimo, sem ICMS/ISS)</td><td>R$ 81,05</td><td>R$ 87,05</td></tr>
-<tr><td>INSS do autônomo, plano simplificado (11%)</td><td>R$ 178,31</td><td>R$ 191,51</td></tr>
-<tr><td>INSS do autônomo, plano normal (20% do mínimo)</td><td>R$ 324,20</td><td>R$ 348,20</td></tr></table>
+<table><tr><th>Item</th><th>2026</th><th>2027</th></tr>
+<tr><td>Salário mínimo</td><td>R$ 1.621,00</td><td>R$ 1.743,00</td></tr>
+<tr><td>Aposentadoria e pensão mínima do INSS</td><td>R$ 1.621,00</td><td>R$ 1.743,00</td></tr>
+<tr><td>BPC/Loas</td><td>R$ 1.621,00</td><td>R$ 1.743,00</td></tr>
+<tr><td>Parcela mínima do seguro-desemprego</td><td>R$ 1.621,00</td><td>R$ 1.743,00</td></tr>
+<tr><td>DAS do MEI (5% do mínimo, sem ICMS/ISS)</td><td>R$ 81,05</td><td>R$ 87,15</td></tr>
+<tr><td>INSS do autônomo, plano simplificado (11%)</td><td>R$ 178,31</td><td>R$ 191,73</td></tr>
+<tr><td>INSS do autônomo, plano normal (20% do mínimo)</td><td>R$ 324,20</td><td>R$ 348,60</td></tr></table>
 <p>O abono salarial do PIS/Pasep também acompanha o salário mínimo: quem tem direito ao valor integral recebe um salário mínimo do ano do pagamento.</p>
 <h3>Como o reajuste é calculado</h3>
-<p>A regra soma a inflação do ano anterior (INPC) ao crescimento do PIB de dois anos antes, com o ganho real limitado pelo arcabouço fiscal a 2,5%.</p>""",
-  [("Qual será o salário mínimo em 2027?", "A previsão do governo é de R$ 1.741, segundo o projeto de orçamento de 2027. O valor oficial sai por decreto no fim de 2026."),
+<p>A regra soma a inflação de 12 meses até novembro (INPC de 4,89% em 2026) ao crescimento do PIB de dois anos antes, com o ganho real limitado pelo arcabouço fiscal a 2,5%. A conta é R$ 1.621 × 1,0489 × 1,025, o que dá cerca de R$ 1.743.</p>""",
+  [("Qual será o salário mínimo em 2027?", "R$ 1.743, valor confirmado pelo governo federal em 18 de dezembro de 2026. Ele passa a valer em 1º de janeiro de 2027, com a publicação do decreto."),
    ("Quando o novo salário mínimo começa a valer?", "Em 1º de janeiro de 2027. Quem recebe por mês vê o novo valor no salário de janeiro, pago no começo de fevereiro."),
-   ("Quanto vai ficar o DAS do MEI em 2027?", "Com o mínimo de R$ 1.741, a contribuição ao INSS do MEI passa para R$ 87,05, mais R$ 1 de ICMS ou R$ 5 de ISS, conforme a atividade."),
-   ("A aposentadoria acima do mínimo também sobe R$ 120?", "Não. Benefícios acima do mínimo são corrigidos só pela inflação (INPC) do ano anterior.")])
+   ("Quanto vai ficar o DAS do MEI em 2027?", "Com o mínimo de R$ 1.743, a contribuição ao INSS do MEI passa para R$ 87,15, mais R$ 1 de ICMS ou R$ 5 de ISS, conforme a atividade."),
+   ("A aposentadoria acima do mínimo também sobe R$ 122?", "Não. Benefícios acima do mínimo são corrigidos só pela inflação (INPC) do ano anterior.")])
 
 
 # ---------------- Dividendos ----------------

@@ -39,8 +39,4 @@ o código e a matemática das calculadoras. O Claude responde e corrige cada pon
 
 ## Coleta semanal dos indicadores
 
-O workflow `.github/workflows/indicadores.yml` lê o Analytics e o Search Console pelas APIs toda segunda, às 7h17 (Bahia).
-
-- Precisa do segredo `GOOGLE_INDICADORES_JSON`: a chave de uma conta de serviço do Google com acesso só de leitura às duas ferramentas. Também aceita uma credencial OAuth do tipo `authorized_user`.
-- O repositório é público, então o resultado é cifrado com `.github/indicadores-publica.pem` e guardado na branch `indicadores-cifrados`. Os números não aparecem nos logs.
-- Cada execução refaz as últimas 6 semanas. Para rodar fora do horário: Actions > Indicadores semanais > Run workflow.
+A coleta não roda neste repositório. Um script do Google Apps Script, na conta do responsável pelo site, lê o Analytics e o Search Console toda segunda e salva o resultado em um arquivo privado do Google Drive.

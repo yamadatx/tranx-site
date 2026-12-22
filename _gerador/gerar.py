@@ -702,7 +702,7 @@ calc_page("trabalho-voluntario",
    ("O registro do trabalho voluntário gera imposto ou vínculo?", "Não. É um registro contábil, sem pagamento. O vínculo empregatício é afastado pelo termo de adesão previsto na Lei 9.608/1998."),
    ("Como provar as horas dos voluntários?", "Com um controle mensal de horas por pessoa e atividade, assinado pelo voluntário e pelo responsável da OSC, guardado junto com o termo de adesão."),
    ("O valor do trabalho voluntário pode servir de contrapartida em editais?", "Muitos editais aceitam contrapartida em bens e serviços, incluindo trabalho voluntário. Confira as regras de cada edital e use o valor calculado com documentação.")],
-  guias=["gestao-e-governanca", "prestacao-de-contas", "captacao-de-recursos"])
+  guias=["gestao-e-governanca", "prestacao-de-contas", "captacao-de-recursos", "plano-de-negocios"])
 
 
 # ---------------- Cadastro de OSCs para a lista de doação ----------------
@@ -1014,7 +1014,7 @@ guia_page("plano-de-negocios",
 
 # ---------------- OSCs ----------------
 write("/osc/", head("Tranx Social – Guias e informações para OSCs",
-  "Guias gratuitos para organizações da sociedade civil: regularização, captação de recursos, MROSC, prestação de contas, gestão e ferramentas digitais.", "/osc/") +
+  "Guias gratuitos para organizações da sociedade civil: plano de negócios, regularização, captação de recursos, MROSC, prestação de contas, gestão e ferramentas digitais.", "/osc/") +
 """<main class="container">
 <section class="hero"><h1>Tranx Social: informação para quem transforma comunidades</h1>
 <p>Guias gratuitos e em linguagem simples para associações, institutos e fundações organizarem a gestão, captarem recursos e firmarem parcerias.</p></section>

@@ -214,7 +214,7 @@ def guias_osc(lista):
     return f'<section class="related"><h2>Guias para OSCs</h2><div class="grid" style="padding:0">{cards}</div></section>'
 
 # ---------------- Fontes oficiais e data da conferência ----------------
-# CONFERIDO é a data em que as regras e os valores foram comparados com as fontes. Só mude depois de conferir de novo.
+# CONFERIDO é a data da última revisão das regras e dos valores. Só mude depois de revisar de novo.
 CONFERIDO = "22/12/2026"
 _PL = "https://www.planalto.gov.br/ccivil_03/"
 _CLT = ("CLT (Decreto-Lei 5.452/1943)", _PL + "decreto-lei/del5452compilado.htm")
@@ -243,7 +243,7 @@ FONTES = {
 }
 def fontes_html(slug):
     itens = "".join(f'<li><a href="{u}" rel="noopener" target="_blank">{html.escape(n)}</a></li>' for n, u in FONTES[slug])
-    return f'<h2>Fontes oficiais</h2>\n<ul>{itens}</ul>\n<p><small>Regras e valores conferidos em {CONFERIDO}. Achou algo desatualizado? <a href="/sobre/">Avise a Tranx</a>.</small></p>'
+    return f'<h2>Fontes oficiais</h2>\n<ul>{itens}</ul>\n<p><small>Página revisada em {CONFERIDO}. Achou algo desatualizado? <a href="/sobre/">Avise a Tranx</a>.</small></p>'
 
 def calc_page(slug, title, h1, desc, intro, form, article, faq, guias=None):
     path = f"/calculadoras/{slug}/"
@@ -656,7 +656,7 @@ calc_page("ipva",
 <tr><td>Paraná</td><td>1,9%</td><td>6%</td><td>até 5</td><td>12 de janeiro</td></tr>
 <tr><td>Santa Catarina</td><td>2%</td><td>Confira na Secretaria da Fazenda</td><td>3</td><td>10 de janeiro</td></tr>
 <tr><td>Espírito Santo</td><td>2%</td><td>15%</td><td>até 6</td><td>1º de abril</td></tr></table></div>
-<p>A data de cada carro depende do final da placa. Nos outros estados, a alíquota fica em geral entre 2% e 4% e pode variar com o combustível, a potência ou o valor do carro, segundo o <a href="https://www.fazenda.pr.gov.br/Noticia/Com-19-Parana-tera-IPVA-mais-barato-do-Brasil-veja-tabela-dos-outros-estados" rel="noopener" target="_blank">levantamento do governo do Paraná</a> de agosto de 2025. Confirme no site da Secretaria da Fazenda do seu estado.</p>
+<p>A data de cada carro depende do final da placa. Os dados do Rio de Janeiro e de Santa Catarina são os divulgados pela imprensa em dezembro de 2026: confirme na secretaria antes de pagar. Nos outros estados, a alíquota fica em geral entre 2% e 4% e pode variar com o combustível, a potência ou o valor do carro, segundo o <a href="https://www.fazenda.pr.gov.br/Noticia/Com-19-Parana-tera-IPVA-mais-barato-do-Brasil-veja-tabela-dos-outros-estados" rel="noopener" target="_blank">levantamento do governo do Paraná</a> de agosto de 2025. Confirme no site da Secretaria da Fazenda do seu estado.</p>
 <h3>Exemplo</h3>
 <p>Um carro de R$ 65.000 em São Paulo paga R$ 2.600 de IPVA (4%). À vista em janeiro, com 3% de desconto, são R$ 2.522. Em 5 parcelas, R$ 520 cada.</p>
 <h3>Isenções</h3>
@@ -1084,7 +1084,7 @@ write("/sobre/", head("Sobre e contato – Tranx", "Conheça a Tranx e fale cono
 <p>São """ + str(len(CALCS)) + """ calculadoras gratuitas para trabalhadores, profissionais autônomos e famílias: salário líquido, rescisão, férias, 13º salário, CLT x PJ, hora extra, seguro-desemprego, FGTS, IPVA, imposto sobre dividendos, doação do Imposto de Renda e outras. Cada calculadora traz, além da conta, a explicação da regra e as perguntas mais comuns sobre o tema.</p>
 <p>Os cálculos são feitos no seu navegador e os valores que você digita não são guardados. Veja os detalhes na <a href="/privacidade/">política de privacidade</a>.</p>
 <h2>De onde vêm os números</h2>
-<p>As contas seguem a legislação trabalhista e tributária brasileira e as tabelas oficiais em vigor: a tabela do INSS publicada pelo Ministério da Previdência e pelo Ministério da Fazenda, a tabela do Imposto de Renda da Receita Federal (com a redução da Lei 15.270/2025), a CLT e as regras do FGTS e do seguro-desemprego. Cada calculadora traz, no fim da página, os links para as fontes oficiais e a data da última conferência.</p>
+<p>As contas seguem a legislação trabalhista e tributária brasileira e as tabelas oficiais em vigor: a tabela do INSS publicada pelo Ministério da Previdência e pelo Ministério da Fazenda, a tabela do Imposto de Renda da Receita Federal (com a redução da Lei 15.270/2025), a CLT e as regras do FGTS e do seguro-desemprego. Cada calculadora traz, no fim da página, os links para as fontes oficiais e a data da última revisão.</p>
 <p>As tabelas são atualizadas todo ano em janeiro e sempre que o governo publica uma mudança. Cada alteração no site passa por uma revisão do código e da matemática antes de ser publicada.</p>
 <p>Os resultados são estimativas e podem ser diferentes do holerite ou da rescisão por causa de acordos coletivos, médias, faltas e benefícios. Eles não substituem a orientação de um contador, advogado ou do órgão responsável.</p>
 <h2>Tranx Social</h2>

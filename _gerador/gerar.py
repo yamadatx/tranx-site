@@ -622,7 +622,7 @@ calc_page("salario-minimo-2027",
   "O governo confirmou o salário mínimo de R$ 1.743 em 2027, R$ 122 a mais que os R$ 1.621 de 2026. Veja quanto isso muda para você.",
   f("qtd", "Quantos salários mínimos você recebe", "1", "Ex.: 1, 1,5 ou 2.", "text", 'value="1"'),
   """<h2>Quanto será o salário mínimo em 2027</h2>
-<p>O salário mínimo será de <b>R$ 1.743</b> a partir de 1º de janeiro de 2027. É um aumento de R$ 122, cerca de 7,5% sobre os R$ 1.621 de 2026. O governo federal <a href="https://agenciabrasil.ebc.com.br/radioagencia-nacional/politica/audio/2026-12/salario-minimo-sera-de-r-1743-em-2027" rel="noopener" target="_blank">confirmou o valor</a> em 18 de dezembro de 2026.</p>
+<p>O salário mínimo será de <b>R$ 1.743</b> a partir de 1º de janeiro de 2027. É um aumento de R$ 122, cerca de 7,5% sobre os R$ 1.621 de 2026. O Congresso aprovou o Orçamento de 2027 em 17 de dezembro, e o valor <a href="https://agenciabrasil.ebc.com.br/radioagencia-nacional/politica/audio/2026-12/salario-minimo-sera-de-r-1743-em-2027" rel="noopener" target="_blank">foi noticiado pela Agência Brasil</a> no dia seguinte, quando o Ministério do Planejamento também o confirmou.</p>
 <p>Em 22 de dezembro, ainda faltava a publicação do decreto que oficializa o valor. O projeto de orçamento, enviado em agosto, previa R$ 1.741. A diferença vem da inflação (INPC) medida até novembro.</p>
 <h3>O que muda com o novo mínimo</h3>
 <table><tr><th>Item</th><th>2026</th><th>2027</th></tr>

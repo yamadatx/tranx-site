@@ -105,7 +105,8 @@ def chamar_gemini(modelo, prompt):
     corpo = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "systemInstruction": {"parts": [{"text": INSTRUCOES}]},
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 8192},
+        # O raciocínio do modelo também gasta deste limite; com 8192 a revisão saía cortada.
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 32768},
     }
     req = urllib.request.Request(
         f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",

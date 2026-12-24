@@ -217,6 +217,7 @@ def guias_osc(lista):
 # ---------------- Fontes oficiais e data da conferência ----------------
 # CONFERIDO é a data da última revisão das regras e dos valores. Só mude depois de revisar de novo.
 CONFERIDO = "22/12/2026"
+CONFERIDO_PAGINA = {"salario-minimo-2027": "24/12/2026"}  # páginas revisadas depois da data geral
 _PL = "https://www.planalto.gov.br/ccivil_03/"
 _CLT = ("CLT (Decreto-Lei 5.452/1943)", _PL + "decreto-lei/del5452compilado.htm")
 _F_INSS = ("INSS: tabela de contribuição mensal de 2026", "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal")
@@ -224,7 +225,7 @@ _F_IR = ("Receita Federal: tabelas do Imposto de Renda de 2026", "https://www.go
 _L15270 = ("Lei 15.270/2025 (isenção até R$ 5 mil e imposto mínimo)", _PL + "_ato2023-2026/2025/lei/l15270.htm")
 _L8036 = ("Lei 8.036/1990 (FGTS)", _PL + "leis/L8036compilada.htm")
 _L7998 = ("Lei 7.998/1990 (seguro-desemprego)", _PL + "leis/L7998compilado.htm")
-_MINIMO = ("Agência Brasil: salário mínimo será de R$ 1.743 em 2027", "https://agenciabrasil.ebc.com.br/radioagencia-nacional/politica/audio/2026-12/salario-minimo-sera-de-r-1743-em-2027")
+_MINIMO = ("Decreto 13.219/2026 (salário mínimo de 2027)", _PL + "_ato2023-2026/2026/decreto/d13219.htm")
 FONTES = {
   "salario-liquido": [_F_INSS, _F_IR, _L15270],
   "rescisao": [_CLT, ("Lei 12.506/2011 (aviso prévio proporcional)", _PL + "_ato2011-2014/2011/lei/l12506.htm"), _L8036, _F_INSS, _F_IR],
@@ -244,7 +245,7 @@ FONTES = {
 }
 def fontes_html(slug):
     itens = "".join(f'<li><a href="{u}" rel="noopener" target="_blank">{html.escape(n)}</a></li>' for n, u in FONTES[slug])
-    return f'<h2>Fontes oficiais</h2>\n<ul>{itens}</ul>\n<p><small>Página revisada em {CONFERIDO}. Achou algo desatualizado? <a href="/sobre/">Avise a Tranx</a>.</small></p>'
+    return f'<h2>Fontes oficiais</h2>\n<ul>{itens}</ul>\n<p><small>Página revisada em {CONFERIDO_PAGINA.get(slug, CONFERIDO)}. Achou algo desatualizado? <a href="/sobre/">Avise a Tranx</a>.</small></p>'
 
 def calc_page(slug, title, h1, desc, intro, form, article, faq, guias=None):
     path = f"/calculadoras/{slug}/"
@@ -672,11 +673,12 @@ calc_page("salario-minimo-2027",
   "Salário mínimo 2027: R$ 1.743 – veja o que muda",
   "Salário mínimo 2027",
   "O salário mínimo de 2027 será de R$ 1.743, alta de R$ 122. Veja quanto vale o seu salário em mínimos e o que muda no INSS, no MEI e no seguro-desemprego.",
-  "O governo confirmou o salário mínimo de R$ 1.743 em 2027, R$ 122 a mais que os R$ 1.621 de 2026. Veja quanto isso muda para você.",
+  "O salário mínimo de 2027 é de R$ 1.743, R$ 122 a mais que os R$ 1.621 de 2026. Veja quanto isso muda para você.",
   f("qtd", "Quantos salários mínimos você recebe", "1", "Ex.: 1, 1,5 ou 2.", "text", 'value="1"'),
   """<h2>Quanto será o salário mínimo em 2027</h2>
-<p>O salário mínimo será de <b>R$ 1.743</b> a partir de 1º de janeiro de 2027. É um aumento de R$ 122, cerca de 7,5% sobre os R$ 1.621 de 2026. O Congresso aprovou o Orçamento de 2027 em 17 de dezembro, e o valor <a href="https://agenciabrasil.ebc.com.br/radioagencia-nacional/politica/audio/2026-12/salario-minimo-sera-de-r-1743-em-2027" rel="noopener" target="_blank">foi noticiado pela Agência Brasil</a> no dia seguinte, quando o Ministério do Planejamento também o confirmou.</p>
-<p>Em 22 de dezembro, ainda faltava a publicação do decreto que oficializa o valor. O projeto de orçamento, enviado em agosto, previa R$ 1.741. A diferença vem da inflação (INPC) medida até novembro.</p>
+<p>O salário mínimo será de <b>R$ 1.743</b> a partir de 1º de janeiro de 2027. É um aumento de R$ 122, cerca de 7,5% sobre os R$ 1.621 de 2026. O valor foi oficializado pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13219.htm" rel="noopener" target="_blank">Decreto 13.219</a>, publicado em 23 de dezembro de 2026 em edição extra do Diário Oficial.</p>
+<p>O projeto de orçamento, enviado em agosto, previa R$ 1.741. A diferença vem da inflação (INPC) medida até novembro.</p>
+<p>O decreto também fixa o valor por dia, R$ 58,10, e por hora, R$ 8,30. A partir de 16 de dezembro de 2027, a hora passa a R$ 8,72, porque a conta deixa de dividir o mês por 210 horas e passa a dividir por 200.</p>
 <h3>O que muda com o novo mínimo</h3>
 <table><tr><th>Item</th><th>2026</th><th>2027</th></tr>
 <tr><td>Salário mínimo</td><td>R$ 1.621,00</td><td>R$ 1.743,00</td></tr>
@@ -691,7 +693,7 @@ calc_page("salario-minimo-2027",
 <p>Quem recebe 1,5 salário mínimo passa de R$ 2.431,50 para R$ 2.614,50, um aumento de R$ 183 por mês.</p>
 <h3>Como o reajuste é calculado</h3>
 <p>A regra soma a inflação de 12 meses até novembro (INPC de 4,89% em 2026) ao crescimento do PIB de dois anos antes, com o ganho real limitado pelo arcabouço fiscal a 2,5%. A conta é R$ 1.621 × 1,0489 × 1,025, o que dá cerca de R$ 1.743.</p>""",
-  [("Qual será o salário mínimo em 2027?", "R$ 1.743, valor confirmado pelo governo federal em 18 de dezembro de 2026. Ele passa a valer em 1º de janeiro de 2027, com a publicação do decreto."),
+  [("Qual será o salário mínimo em 2027?", "R$ 1.743 por mês, valor fixado pelo Decreto 13.219, de 23 de dezembro de 2026. Ele passa a valer em 1º de janeiro de 2027."),
    ("Quando o novo salário mínimo começa a valer?", "Em 1º de janeiro de 2027. Quem recebe por mês vê o novo valor no salário de janeiro, pago no começo de fevereiro."),
    ("Quanto vai ficar o DAS do MEI em 2027?", "Com o mínimo de R$ 1.743, a contribuição ao INSS do MEI passa para R$ 87,15, mais R$ 1 de ICMS ou R$ 5 de ISS, conforme a atividade."),
    ("A aposentadoria acima do mínimo também sobe R$ 122?", "Não. Benefícios acima do mínimo são corrigidos só pela inflação (INPC) do ano anterior.")])

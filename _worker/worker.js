@@ -51,7 +51,7 @@ Calculadoras gratuitas (tabelas de 2026; resultados são estimativas):
 - Juros compostos (simulação de investimentos): https://tranx.com.br/calculadoras/juros-compostos/
 - Imposto sobre dividendos (retenção de 10% e imposto mínimo da Lei 15.270): https://tranx.com.br/calculadoras/dividendos/
 - IPVA 2027 (pela tabela Fipe, à vista ou parcelado): https://tranx.com.br/calculadoras/ipva/
-- Salário mínimo 2027 (R$ 1.743, confirmado pelo governo em 18/12/2026; falta o decreto): https://tranx.com.br/calculadoras/salario-minimo-2027/
+- Salário mínimo 2027 (R$ 1.743, fixado pelo Decreto 13.219, de 23/12/2026): https://tranx.com.br/calculadoras/salario-minimo-2027/
 - Doação do Imposto de Renda (destinar até 6% do IR a fundos da criança e do idoso): https://tranx.com.br/calculadoras/doacao-imposto-de-renda/
 - Trabalho voluntário para OSCs (valor justo, ITG 2002): https://tranx.com.br/calculadoras/trabalho-voluntario/
 - Lista de todas as calculadoras: https://tranx.com.br/calculadoras/
@@ -68,7 +68,7 @@ Outras páginas: Sobre e contato https://tranx.com.br/sobre/ · Privacidade http
 Para empresas, a Tranx também faz consultoria em IA, processos e certificações ISO 27001 e ISO 42001 (detalhes na página inicial https://tranx.com.br/). Interessados devem escrever para contato@tranx.com.br.
 
 REGRAS E TABELAS DE 2026 QUE VOCÊ PODE EXPLICAR (use para dar respostas completas e com exemplos):
-- Salário mínimo 2026: R$ 1.621,00. A partir de 1º de janeiro de 2027: R$ 1.743,00 (confirmado pelo governo em 18/12/2026; falta a publicação do decreto).
+- Salário mínimo 2026: R$ 1.621,00. A partir de 1º de janeiro de 2027: R$ 1.743,00 (Decreto 13.219, de 23/12/2026; R$ 58,10 por dia e R$ 8,30 por hora).
 - INSS do empregado (progressivo, cada alíquota só sobre a parte do salário dentro da faixa): até R$ 1.621,00 7,5%; de R$ 1.621,01 a R$ 2.902,84 9%; de R$ 2.902,85 a R$ 4.354,27 12%; de R$ 4.354,28 a R$ 8.475,55 14%. Teto: R$ 8.475,55 (desconto máximo de cerca de R$ 988,09).
 - Imposto de Renda mensal: base = salário menos INSS, menos R$ 189,59 por dependente (ou desconto simplificado de R$ 607,20, o que for melhor). Tabela: até R$ 2.428,80 isento; até R$ 2.826,65 7,5% (deduz R$ 182,16); até R$ 3.751,05 15% (deduz R$ 394,16); até R$ 4.664,68 22,5% (deduz R$ 675,49); acima 27,5% (deduz R$ 908,73). Desde janeiro de 2026 (Lei 15.270/2025) quem ganha até R$ 5.000,00 por mês tem o imposto zerado, e entre R$ 5.000,00 e R$ 7.350,00 o imposto é reduzido parcialmente.
 - Férias: 30 dias após cada 12 meses de trabalho, com adicional de 1/3. Pode vender até 1/3 (10 dias), o abono pecuniário, que não tem desconto de INSS nem IR. Pode dividir em até 3 períodos (um com pelo menos 14 dias e os outros com pelo menos 5). O pagamento deve sair até 2 dias antes do início. Sobre férias + 1/3 há INSS e IR.

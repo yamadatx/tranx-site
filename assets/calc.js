@@ -5,7 +5,7 @@
 const TAB = {
   ano: 2026,
   salarioMinimo: 1621.00,
-  salarioMinimo2027: 1743.00, // confirmado pelo governo em 18/12/2026; decreto ainda não publicado
+  salarioMinimo2027: 1743.00, // Decreto 13.219, de 23/12/2026
   seguro: { faixa1: 2222.17, faixa2: 3703.99, fixo2: 1777.74, teto: 2518.65 }, // vigente desde 11/01/2026
   inss: [ // [limite superior da faixa, alíquota]
     [1621.00, 0.075],
@@ -458,7 +458,7 @@ const CALC = {
       ["Valor em 2026", a],
       ["Aumento por mês", b - a, "total"],
       ["Aumento no ano (13 salários)", (b - a) * 13]
-    ], "Valor de R$ 1.743 confirmado pelo governo em 18/12/2026. Falta a publicação do decreto.");
+    ], "Valor de R$ 1.743 fixado pelo Decreto 13.219, de 23/12/2026. Vale a partir de 1º de janeiro de 2027.");
   },
 
   dividendos() {

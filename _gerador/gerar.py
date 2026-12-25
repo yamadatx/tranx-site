@@ -468,7 +468,7 @@ calc_page("ferias",
 
 # ---------------- 13º ----------------
 calc_page("decimo-terceiro",
-  "Calculadora de 13º Salário 2026 – 1ª e 2ª parcela",
+  "Calculadora de 13º Salário (Décimo Terceiro) 2026 – 1ª e 2ª parcela",
   "Calculadora de 13º salário",
   "Calcule seu 13º salário em 2026: valor da 1ª e da 2ª parcela, proporcional aos meses trabalhados, com descontos de INSS e IR.",
   "Veja quanto você vai receber de décimo terceiro, na 1ª e na 2ª parcela, proporcional aos meses trabalhados no ano.",
@@ -605,9 +605,9 @@ calc_page("seguro-desemprego",
 
 # ---------------- FGTS ----------------
 calc_page("fgts",
-  "Calculadora de FGTS 2026 – saldo, multa de 40% e saque-aniversário",
+  "Calculadora de FGTS 2026: saldo, multa de 40% e saque-aniversário",
   "Calculadora de FGTS e saque-aniversário",
-  "Estime seu saldo do FGTS pelo salário e tempo de empresa, a multa de 40% na demissão e quanto você pode sacar no saque-aniversário em 2026.",
+  "Calcule o saldo do seu FGTS pelo salário e tempo de empresa, a multa de 40% na demissão e quanto sacar no saque-aniversário em 2026. Resultado na hora.",
   "Estime quanto você tem no FGTS, quanto receberia de multa se fosse demitido e quanto pode sacar todo ano no saque-aniversário.",
   f("salario", "Salário bruto (R$)", "Ex.: 3.000,00") +
   f("meses", "Tempo de empresa (meses)", "Ex.: 36", "", "number", 'min="1" step="1"') +
@@ -639,9 +639,9 @@ calc_page("fgts",
 
 # ---------------- IPVA ----------------
 calc_page("ipva",
-  "Calculadora de IPVA 2027 – valor pela tabela Fipe, à vista ou parcelado",
+  "IPVA 2027: calculadora pela tabela Fipe – à vista ou parcelado",
   "Calculadora de IPVA 2027",
-  "Calcule o IPVA 2027 do seu carro pelo valor da tabela Fipe e pela alíquota do seu estado. Veja o valor à vista com desconto e o valor de cada parcela.",
+  "Calcule o IPVA 2027 pelo valor Fipe e pela alíquota do seu estado. Exemplo: carro de R$ 65.000 em São Paulo paga R$ 2.600 (4%), ou R$ 2.522 à vista com 3% de desconto.",
   "Informe o valor do carro na tabela Fipe e o seu estado para estimar o IPVA 2027, à vista com desconto ou parcelado.",
   f("valor", "Valor do veículo na tabela Fipe (R$)", "Ex.: 65.000,00", "O estado usa o valor venal, que costuma seguir a Fipe de setembro a novembro.") +
   sel("uf", "Estado", [("4", "São Paulo (4%)", " selected"), ("4", "Minas Gerais (4%)", ""), ("4", "Rio de Janeiro (4%, gasolina ou flex)", ""), ("3", "Rio Grande do Sul (3%)", ""), ("2", "Santa Catarina (2%)", ""), ("2", "Espírito Santo (2%)", ""), ("1.9", "Paraná (1,9%)", ""), ("0", "Outro estado (informe a alíquota)", "")], "Alíquotas de carros de passeio em 2027.") +
@@ -1273,7 +1273,7 @@ for i, v in enumerate(SALARIOS):
     viz = [x for x in SALARIOS if x != v]
     viz = sorted(viz, key=lambda x: abs(x - v))[:6]
     viz_html = "".join(f'<a class="card" href="{sal_slug(x)}"><h3>Salário de {_brl0(float(x))}</h3><p>Líquido: {_brl(float(x) - _inss(float(x)) - _irrf(float(x), _inss(float(x)))[0])}</p></a>' for x in sorted(viz))
-    title = f"Salário líquido de {nome} em 2026 – quanto cai na conta"
+    title = f"Salário de {nome} em 2026: líquido de {_brl(liq0)} na conta"
     desc = f"Quem ganha {nome} brutos em 2026 recebe cerca de {_brl(liq0)} líquidos. Veja o desconto de INSS ({_brl(inss)}) e de Imposto de Renda, com e sem dependentes."
     faq = [(f"Quanto é o líquido de um salário de {nome} em 2026?", f"Sem dependentes e sem outros descontos, o salário líquido é de {_brl(liq0)}. O INSS desconta {_brl(inss)} e o Imposto de Renda, {_brl(ir0)}."),
            (f"Quem ganha {nome} paga Imposto de Renda em 2026?", f"{'Não. ' if ir0 == 0 else 'Sim. '}Sem dependentes, o imposto retido é de {_brl(ir0)} por mês. {frase_ir}".strip()),
@@ -1334,7 +1334,7 @@ def _pagina_valor(kind, v):
         deps = [(d, trib - inss - _irrf(trib, inss, d)[0]) for d in (0, 1, 2)]
         path = f"/calculadoras/ferias/{v}/"; calc = f"/calculadoras/ferias/?salario={v}"
         h1 = f"Férias de quem ganha {nome} em 2026"
-        title = f"Férias com salário de {nome} em 2026 – valor líquido com 1/3"
+        title = f"Férias com salário de {nome} em 2026: líquido de {_brl(liq)} com 1/3"
         desc = f"Com salário de {nome}, as férias de 30 dias somam {_brl(trib)} brutos com o 1/3 e cerca de {_brl(liq)} líquidos. Veja também quanto recebe vendendo 10 dias."
         intro = f"Com salário de {nome}, 30 dias de férias rendem cerca de <b style=\"color:#00e6c8;white-space:nowrap\">{_brl(liq)}</b> líquidos, já com o 1/3 constitucional."
         big = ("Férias líquidas (30 dias)", liq)
@@ -1353,7 +1353,7 @@ def _pagina_valor(kind, v):
         deps = [(d, total - inss - _irrf(total, inss, d)[0]) for d in (0, 1, 2)]
         path = f"/calculadoras/decimo-terceiro/{v}/"; calc = f"/calculadoras/decimo-terceiro/?salario={v}&meses=12"
         h1 = f"13º salário de quem ganha {nome} em 2026"
-        title = f"13º salário de {nome} em 2026 – 1ª e 2ª parcela"
+        title = f"13º de {nome} em 2026: líquido de {_brl(liq)} (1ª e 2ª parcela)"
         desc = f"Com salário de {nome}, a 1ª parcela do 13º é de {_brl(p1)} e a 2ª é de cerca de {_brl(p2)}, já com INSS e IR. Total líquido de {_brl(liq)}."
         intro = f"Quem trabalhou o ano todo com salário de {nome} recebe cerca de <b style=\"color:#00e6c8;white-space:nowrap\">{_brl(liq)}</b> líquidos de 13º, divididos em duas parcelas."
         big = ("13º líquido total (12 meses)", liq)

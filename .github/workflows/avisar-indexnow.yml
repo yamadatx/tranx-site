@@ -1,0 +1,26 @@
+# Avisa o Bing (pelo IndexNow) sobre as páginas que mudaram, a cada atualização do site.
+# Não precisa de segredo. Rodar à mão (Run workflow) avisa todas as páginas do sitemap.
+name: Avisar o Bing (IndexNow)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Avisar as páginas que mudaram
+        env:
+          ANTES: ${{ github.event.before }}
+        run: python3 .github/scripts/avisar_indexnow.py "$ANTES"

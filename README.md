@@ -37,6 +37,13 @@ o código e a matemática das calculadoras. O Claude responde e corrige cada pon
 - Modelo: `gemini-flash-latest`, com `gemini-flash-lite-latest` de reserva. Para trocar, crie a variável `GEMINI_MODEL` na mesma tela (aba Variables).
 - Para revisar um PR de novo: Actions > Revisão Gemini > Run workflow, informando o número do PR.
 
+## Aviso automático ao Bing
+
+A cada atualização da `main`, o workflow `.github/workflows/avisar-indexnow.yml` espera a publicação e avisa o Bing, pelo IndexNow, quais páginas do sitemap mudaram. Páginas com `noindex` não são enviadas.
+
+- O arquivo `.txt` com nome de 32 letras e números na raiz é a chave pública do IndexNow. Não apague.
+- Para avisar todas as páginas de novo: Actions > Avisar o Bing (IndexNow) > Run workflow.
+
 ## Coleta semanal dos indicadores
 
 A coleta não roda neste repositório. Um script do Google Apps Script, na conta do responsável pelo site, lê o Analytics e o Search Console toda segunda e salva o resultado em um arquivo privado do Google Drive.

@@ -19,6 +19,7 @@
  *   ADMIN_TOKEN     (Secret)  senha da página de aprovação, criada pelo Marcos
  * Vinculação (Settings > Bindings): KV namespace com o nome de variável OSC
  */
+// REVISAR TODO JANEIRO: as tabelas e valores dentro de PROMPT_CHAT (INSS, IR, salário mínimo, seguro-desemprego, MEI) devem bater com as calculadoras.
 const MODELO_PADRAO = "gemini-flash-lite-latest"; // rápido; o "flash" comum demorava mais de 25 s
 const MODELOS_RESERVA = ["gemini-2.5-flash-lite", "gemini-flash-latest"]; // usados se o principal falhar
 const ORIGENS = ["https://tranx.com.br", "https://www.tranx.com.br"];
@@ -103,7 +104,17 @@ function limitado(ip, max = LIMITE_POR_MINUTO) {
   const lista = (acessos.get(ip) || []).filter(t => agora - t < 60000);
   lista.push(agora);
   acessos.set(ip, lista);
+  if (acessos.size > 5000) for (const [k, v] of acessos) if (!v.some(t => agora - t < 60000)) acessos.delete(k); // limpeza: evita crescer sem fim
   return lista.length > max;
+}
+
+// Bloqueio de tentativas erradas de senha, valendo entre todas as instâncias (guardado no KV; só grava quando erra).
+const MAX_FALHAS_ADMIN = 10; // por IP, por hora
+async function falhasAdmin(env, ip) {
+  return Number(await env.OSC.get("falha:" + ip)) || 0;
+}
+async function registrarFalhaAdmin(env, ip, atual) {
+  await env.OSC.put("falha:" + ip, String(atual + 1), { expirationTtl: 3600 });
 }
 
 /* ---------------- Assistente de IA ---------------- */
@@ -260,7 +271,8 @@ async function cadastrar(request, env, origin) {
   if (receita.codNatureza && !NATUREZAS_OSC.includes(receita.codNatureza)) alertas.push("Natureza jurídica fora do padrão de OSC: " + receita.natureza);
   if (receita.uf && receita.uf !== reg.uf) alertas.push("Estado diferente do cadastro na Receita: " + receita.uf);
 
-  await env.OSC.put("pend:" + cnpj, JSON.stringify({ ...reg, receita, alertas, enviadaEm: new Date().toISOString() }));
+  // Retenção (LGPD): cadastro não decidido some sozinho em 90 dias; o prazo prometido para a conferência é de 7 dias.
+  await env.OSC.put("pend:" + cnpj, JSON.stringify({ ...reg, receita, alertas, enviadaEm: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 90 });
   return json({ ok: true, mensagem: "Cadastro recebido. A OSC aparece na lista depois da conferência, em até 7 dias." }, 200, origin);
 }
 
@@ -300,7 +312,13 @@ function senhaOk(request, env) {
 async function admin(request, env) {
   const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
   if (limitado("admin:" + (request.headers.get("CF-Connecting-IP") || "?"), 20)) return resp({ erro: "Muitas tentativas. Espere um minuto." }, 429);
-  if (!senhaOk(request, env)) return resp({ erro: "Senha incorreta." }, 401);
+  const ipAdmin = request.headers.get("CF-Connecting-IP") || "?";
+  const falhas = env.OSC ? await falhasAdmin(env, ipAdmin) : 0;
+  if (falhas >= MAX_FALHAS_ADMIN) return resp({ erro: "Acesso bloqueado por excesso de tentativas. Tente em 1 hora." }, 429);
+  if (!senhaOk(request, env)) {
+    if (env.OSC) await registrarFalhaAdmin(env, ipAdmin, falhas);
+    return resp({ erro: "Senha incorreta." }, 401);
+  }
   if (!env.OSC) return resp({ erro: "Armazenamento OSC não vinculado ao Worker." }, 503);
   let d = {};
   try { d = await request.json(); } catch { }

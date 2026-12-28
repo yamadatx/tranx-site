@@ -108,13 +108,33 @@ function limitado(ip, max = LIMITE_POR_MINUTO) {
   return lista.length > max;
 }
 
-// Bloqueio de tentativas erradas de senha, valendo entre todas as instâncias (guardado no KV; só grava quando erra).
+// Bloqueio de tentativas erradas de senha. Conta na memória da instância e, a partir da 2ª falha do IP, também no KV
+// (valendo entre todas as instâncias). A 1ª falha não grava, e há um teto diário de gravações por instância,
+// para que muitas tentativas de muitos IPs não gastem a cota de gravações do KV de que o cadastro de OSCs precisa.
 const MAX_FALHAS_ADMIN = 10; // por IP, por hora
+const MAX_GRAVACOES_FALHA_DIA = 100; // por instância; acima disso o bloqueio vale só na memória desta instância
+const UMA_HORA = 3600000;
+const falhasLocais = new Map(); // ip -> { n, desde }
+let gravacoesFalha = { dia: "", n: 0 };
+function falhaLocal(ip, agora = Date.now()) {
+  const f = falhasLocais.get(ip);
+  return f && agora - f.desde < UMA_HORA ? f : null;
+}
 async function falhasAdmin(env, ip) {
-  return Number(await env.OSC.get("falha:" + ip)) || 0;
+  let kv = 0;
+  if (env.OSC) try { kv = Number(await env.OSC.get("falha:" + ip)) || 0; } catch { } // falha de leitura do KV não derruba o admin
+  return Math.max(kv, (falhaLocal(ip) || { n: 0 }).n);
 }
 async function registrarFalhaAdmin(env, ip, atual) {
-  await env.OSC.put("falha:" + ip, String(atual + 1), { expirationTtl: 3600 });
+  const agora = Date.now(), novo = atual + 1;
+  falhasLocais.set(ip, { n: novo, desde: (falhaLocal(ip, agora) || { desde: agora }).desde });
+  if (falhasLocais.size > 5000) for (const [k, v] of falhasLocais) if (agora - v.desde >= UMA_HORA) falhasLocais.delete(k);
+  if (novo < 2 || !env.OSC) return;
+  const dia = new Date(agora).toISOString().slice(0, 10);
+  if (gravacoesFalha.dia !== dia) gravacoesFalha = { dia, n: 0 };
+  if (gravacoesFalha.n >= MAX_GRAVACOES_FALHA_DIA) return;
+  gravacoesFalha.n++;
+  try { await env.OSC.put("falha:" + ip, String(novo), { expirationTtl: 3600 }); } catch { } // o KV aceita 1 gravação por segundo na mesma chave
 }
 
 /* ---------------- Assistente de IA ---------------- */
@@ -311,12 +331,12 @@ function senhaOk(request, env) {
 
 async function admin(request, env) {
   const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
-  if (limitado("admin:" + (request.headers.get("CF-Connecting-IP") || "?"), 20)) return resp({ erro: "Muitas tentativas. Espere um minuto." }, 429);
   const ipAdmin = request.headers.get("CF-Connecting-IP") || "?";
-  const falhas = env.OSC ? await falhasAdmin(env, ipAdmin) : 0;
+  if (limitado("admin:" + ipAdmin, 20)) return resp({ erro: "Muitas tentativas. Espere um minuto." }, 429);
+  const falhas = await falhasAdmin(env, ipAdmin);
   if (falhas >= MAX_FALHAS_ADMIN) return resp({ erro: "Acesso bloqueado por excesso de tentativas. Tente em 1 hora." }, 429);
   if (!senhaOk(request, env)) {
-    if (env.OSC) await registrarFalhaAdmin(env, ipAdmin, falhas);
+    await registrarFalhaAdmin(env, ipAdmin, falhas);
     return resp({ erro: "Senha incorreta." }, 401);
   }
   if (!env.OSC) return resp({ erro: "Armazenamento OSC não vinculado ao Worker." }, 503);
@@ -333,7 +353,28 @@ async function admin(request, env) {
   } else if (d.acao === "remover") {
     await env.OSC.delete("ok:" + cnpj);
   }
+  await prazoPendentesAntigos(env);
   return resp({ pendentes: await listar(env, "pend:"), aprovadas: await listar(env, "ok:") });
+}
+
+// Pendentes gravados antes da retenção de 90 dias não têm prazo. Ao abrir o admin, cada um ganha prazo de 90 dias
+// após o envio, e nunca menos de 7 dias a partir de agora, para dar tempo de decidir. Nada é apagado aqui.
+async function prazoPendentesAntigos(env) {
+  let cursor;
+  do {
+    const r = await env.OSC.list({ prefix: "pend:", cursor });
+    for (const k of r.keys) {
+      if (k.expiration) continue;
+      try {
+        const v = await env.OSC.get(k.name);
+        if (!v) continue;
+        const enviada = Date.parse(JSON.parse(v).enviadaEm) || Date.now();
+        const fim = Math.max(enviada + 90 * 24 * UMA_HORA, Date.now() + 7 * 24 * UMA_HORA);
+        await env.OSC.put(k.name, v, { expiration: Math.floor(fim / 1000) });
+      } catch { }
+    }
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
 }
 
 const PAGINA_ADMIN = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">

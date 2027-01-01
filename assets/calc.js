@@ -363,7 +363,7 @@ const CALC = {
     const cltAnual = liqMes * 12 + liq13 + extraFerias + fgts + vr * 12;
 
     // PJ: imposto sobre faturamento + pró-labore de 1 salário mínimo com INSS de 11% + contador
-    const proLaboreInss = TAB.salarioMinimo * 0.11;
+    const proLaboreInss = TAB.salarioMinimo2027 * 0.11;
     const pjMes = pj - pj * aliq - proLaboreInss - contador;
     const pjAnual = pjMes * 12;
     const equivalente = cltAnual / 12;
@@ -458,7 +458,7 @@ const CALC = {
       ["Valor em 2026", a],
       ["Aumento por mês", b - a, "total"],
       ["Aumento no ano (13 salários)", (b - a) * 13]
-    ], "Valor de R$ 1.743 fixado pelo Decreto 13.219, de 23/12/2026. Vale a partir de 1º de janeiro de 2027.");
+    ], "Valor de R$ 1.743 fixado pelo Decreto 13.219, de 23/12/2026, em vigor desde 1º de janeiro de 2027.");
   },
 
   dividendos() {

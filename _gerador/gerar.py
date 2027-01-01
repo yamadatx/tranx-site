@@ -217,7 +217,7 @@ def guias_osc(lista):
 # ---------------- Fontes oficiais e data da conferência ----------------
 # CONFERIDO é a data da última revisão das regras e dos valores. Só mude depois de revisar de novo.
 CONFERIDO = "22/12/2026"
-CONFERIDO_PAGINA = {"salario-minimo-2027": "24/12/2026"}  # páginas revisadas depois da data geral
+CONFERIDO_PAGINA = {"salario-minimo-2027": "01/01/2027", "clt-x-pj": "01/01/2027"}  # páginas revisadas depois da data geral
 _PL = "https://www.planalto.gov.br/ccivil_03/"
 _CLT = ("CLT (Decreto-Lei 5.452/1943)", _PL + "decreto-lei/del5452compilado.htm")
 _F_INSS = ("INSS: tabela de contribuição mensal de 2026", "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal")
@@ -231,7 +231,7 @@ FONTES = {
   "rescisao": [_CLT, ("Lei 12.506/2011 (aviso prévio proporcional)", _PL + "_ato2011-2014/2011/lei/l12506.htm"), _L8036, _F_INSS, _F_IR],
   "ferias": [_CLT, _F_INSS, _F_IR],
   "decimo-terceiro": [("Lei 4.090/1962 (criação do 13º)", _PL + "leis/l4090.htm"), ("Lei 4.749/1965 (prazos das parcelas)", _PL + "leis/l4749.htm"), _F_INSS, _F_IR],
-  "clt-x-pj": [("Lei Complementar 123/2006 (Simples Nacional)", _PL + "leis/lcp/lcp123.htm"), ("Lei Complementar 238/2026 (limite do MEI)", _PL + "leis/lcp/lcp238.htm"), _F_INSS, _F_IR],
+  "clt-x-pj": [("Lei Complementar 123/2006 (Simples Nacional)", _PL + "leis/lcp/lcp123.htm"), ("Lei Complementar 238/2026 (limite do MEI)", _PL + "leis/lcp/lcp238.htm"), _MINIMO, _F_INSS, _F_IR],
   "juros-compostos": [("Lei 11.033/2004 (IR sobre aplicações)", _PL + "_ato2004-2006/2004/lei/l11033compilado.htm"), ("Lei 15.588/2026 (LCI e LCA a partir de 2027)", _PL + "_ato2023-2026/2026/lei/l15588.htm")],
   "doacao-imposto-de-renda": [("Ministério dos Direitos Humanos: como destinar até 6% do IR", "https://www.gov.br/mdh/pt-br/assuntos/noticias/2025/abril/contribuinte-pode-reverter-ate-6-do-ir-para-fundos-dos-direitos-das-pessoas-idosas-e-da-crianca-e-do-adolescente-saiba-como-fazer")],
   "hora-extra": [("Emenda Constitucional 141", _PL + "constituicao/emendas/emc/emc141.htm"), _CLT],
@@ -503,17 +503,17 @@ calc_page("clt-x-pj",
 <p>Comparar só o salário mensal engana. Na CLT você recebe 13 salários, mais 1/3 de férias e 8% de FGTS. No PJ você recebe só o que fatura, paga os impostos da empresa e o contador.</p>
 <h3>O que a calculadora considera</h3>
 <ul><li><b>CLT</b>: 12 salários líquidos, 13º, 1/3 de férias, FGTS de 8% sobre salário, 13º e férias, e benefícios.</li>
-<li><b>PJ</b>: faturamento menos imposto do Simples Nacional, INSS de 11% sobre um pró-labore de um salário mínimo e contador.</li></ul>
+<li><b>PJ</b>: faturamento menos imposto do Simples Nacional, INSS de 11% sobre um pró-labore de um salário mínimo (R$ 1.743 em 2027, ou R$ 191,73 de INSS por mês) e contador.</li></ul>
 <h3>Regra prática</h3>
 <p>Em geral, uma proposta PJ só compensa se for de 40% a 60% maior que o salário CLT, dependendo dos benefícios. Lembre também do que não entra na conta: seguro-desemprego, estabilidade e aposentadoria pelo salário cheio.</p>
 <h3>Fator R e Anexo III</h3>
 <p>Muitas atividades de serviço (como TI e consultoria) podem pagar 6% no Simples Nacional pelo Anexo III, desde que a folha de pagamento, incluindo o pró-labore, seja de pelo menos 28% do faturamento (fator R). Caso contrário, a alíquota inicial é de 15,5% (Anexo V). Confirme com um contador.</p>
 <h3>Exemplo</h3>
-<p>Salário CLT de R$ 6.000 com R$ 800 de benefícios, contra uma proposta PJ de R$ 9.000 com imposto de 6% e contador de R$ 200. A CLT soma R$ 81.721,16 no ano e o PJ, R$ 96.980,28. A proposta PJ só empataria com a CLT em R$ 7.647,24 por mês.</p>""",
+<p>Salário CLT de R$ 6.000 com R$ 800 de benefícios, contra uma proposta PJ de R$ 9.000 com imposto de 6% e contador de R$ 200. A CLT soma R$ 81.721,16 no ano e o PJ, R$ 96.819,24. A proposta PJ só empataria com a CLT em R$ 7.661,52 por mês.</p>""",
   [("Quanto a mais o PJ precisa ganhar para valer a pena?", "Como regra geral, de 40% a 60% a mais que o salário CLT bruto. A calculadora mostra o valor exato que empata com a sua proposta CLT."),
    ("PJ tem direito a férias e 13º?", "Não por lei. Alguns contratos PJ incluem um recesso remunerado, mas isso é negociado."),
    ("Qual o imposto de um PJ no Simples Nacional?", "Depende da atividade e do faturamento. Serviços no Anexo III começam em 6%. No Anexo V, começam em 15,5%."),
-   ("MEI pode prestar serviço como PJ?", "Só em atividades permitidas ao MEI e com faturamento de até R$ 81 mil em 2026. O limite sobe para R$ 110 mil em 2027 e R$ 140 mil a partir de 2028, pela Lei Complementar 238/2026. Muitas profissões intelectuais, como programador, não podem ser MEI.")])
+   ("MEI pode prestar serviço como PJ?", "Só em atividades permitidas ao MEI e com faturamento de até R$ 110 mil em 2027. O limite era de R$ 81 mil em 2026 e sobe para R$ 140 mil a partir de 2028, pela Lei Complementar 238/2026. Muitas profissões intelectuais, como programador, não podem ser MEI.")])
 
 # ---------------- Juros compostos ----------------
 calc_page("juros-compostos",
@@ -672,11 +672,11 @@ calc_page("ipva",
 calc_page("salario-minimo-2027",
   "Salário mínimo 2027: R$ 1.743 – veja o que muda",
   "Salário mínimo 2027",
-  "O salário mínimo de 2027 será de R$ 1.743, alta de R$ 122. Veja quanto vale o seu salário em mínimos e o que muda no INSS, no MEI e no seguro-desemprego.",
+  "O salário mínimo de 2027 é de R$ 1.743, alta de R$ 122. Veja quanto vale o seu salário em mínimos e o que muda no INSS, no MEI e no seguro-desemprego.",
   "O salário mínimo de 2027 é de R$ 1.743, R$ 122 a mais que os R$ 1.621 de 2026. Veja quanto isso muda para você.",
   f("qtd", "Quantos salários mínimos você recebe", "1", "Ex.: 1, 1,5 ou 2.", "text", 'value="1"'),
-  """<h2>Quanto será o salário mínimo em 2027</h2>
-<p>O salário mínimo será de <b>R$ 1.743</b> a partir de 1º de janeiro de 2027. É um aumento de R$ 122, cerca de 7,5% sobre os R$ 1.621 de 2026. O valor foi oficializado pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13219.htm" rel="noopener" target="_blank">Decreto 13.219</a>, publicado em 23 de dezembro de 2026 em edição extra do Diário Oficial.</p>
+  """<h2>Quanto é o salário mínimo em 2027</h2>
+<p>O salário mínimo é de <b>R$ 1.743</b> desde 1º de janeiro de 2027. É um aumento de R$ 122, cerca de 7,5% sobre os R$ 1.621 de 2026. O valor foi oficializado pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13219.htm" rel="noopener" target="_blank">Decreto 13.219</a>, publicado em 23 de dezembro de 2026 em edição extra do Diário Oficial.</p>
 <p>O projeto de orçamento, enviado em agosto, previa R$ 1.741. A diferença vem da inflação (INPC) medida até novembro.</p>
 <p>O decreto também fixa o valor por dia, R$ 58,10, e por hora, R$ 8,30. A partir de 16 de dezembro de 2027, a hora passa a R$ 8,72, porque a conta deixa de dividir o mês por 210 horas e passa a dividir por 200.</p>
 <h3>O que muda com o novo mínimo</h3>
@@ -693,9 +693,9 @@ calc_page("salario-minimo-2027",
 <p>Quem recebe 1,5 salário mínimo passa de R$ 2.431,50 para R$ 2.614,50, um aumento de R$ 183 por mês.</p>
 <h3>Como o reajuste é calculado</h3>
 <p>A regra soma a inflação de 12 meses até novembro (INPC de 4,89% em 2026) ao crescimento do PIB de dois anos antes, com o ganho real limitado pelo arcabouço fiscal a 2,5%. A conta é R$ 1.621 × 1,0489 × 1,025, o que dá cerca de R$ 1.743.</p>""",
-  [("Qual será o salário mínimo em 2027?", "R$ 1.743 por mês, valor fixado pelo Decreto 13.219, de 23 de dezembro de 2026. Ele passa a valer em 1º de janeiro de 2027."),
-   ("Quando o novo salário mínimo começa a valer?", "Em 1º de janeiro de 2027. Quem recebe por mês vê o novo valor no salário de janeiro, pago no começo de fevereiro."),
-   ("Quanto vai ficar o DAS do MEI em 2027?", "Com o mínimo de R$ 1.743, a contribuição ao INSS do MEI passa para R$ 87,15, mais R$ 1 de ICMS ou R$ 5 de ISS, conforme a atividade."),
+  [("Qual é o salário mínimo em 2027?", "R$ 1.743 por mês, valor fixado pelo Decreto 13.219, de 23 de dezembro de 2026. Ele vale desde 1º de janeiro de 2027."),
+   ("Quando o novo salário mínimo começou a valer?", "Em 1º de janeiro de 2027. Quem recebe por mês vê o novo valor no salário de janeiro, pago no começo de fevereiro."),
+   ("Quanto é o DAS do MEI em 2027?", "Com o mínimo de R$ 1.743, a contribuição ao INSS do MEI é de R$ 87,15, mais R$ 1 de ICMS ou R$ 5 de ISS, conforme a atividade."),
    ("A aposentadoria acima do mínimo também sobe R$ 122?", "Não. Benefícios acima do mínimo são corrigidos só pela inflação (INPC) do ano anterior.")])
 
 
